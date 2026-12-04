@@ -349,6 +349,7 @@ h2 .tag{vertical-align:middle;margin-left:6px}
   <p class="sm mut" id="imgsrc"></p>
   <div class="lab-src" id="srcs"></div>
   <input type="file" id="upl" accept="image/png,image/jpeg,image/webp" multiple hidden>
+  <div class="card" id="compl" style="margin:18px 0 6px"></div>
   <div class="slotbar" id="slotbar"></div>
   <div id="slotview"></div>
   <h2 style="margin-top:32px">Live A/B test</h2>
@@ -358,6 +359,33 @@ h2 .tag{vertical-align:middle;margin-left:6px}
   </div>
 </section>
 <div class="ptov" id="ptbox" hidden><div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Which would you click?</h3><span class="sm mut" id="ptn"></span></div><p class="sm mut" style="margin:6px 0 0">Shown small, the way shoppers see search results on a phone. Pick fast. Pass the device to friends for more votes.</p><div class="pair" id="ptpair"></div><div class="row" style="justify-content:flex-end"><button id="ptskip" type="button">Skip pair</button><button id="ptdone" type="button" class="pri">Done</button></div></div></div>
+
+<!-- A+ & BRAND STORY -->
+<style>
+.apgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:16px}
+.apcard canvas{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:repeating-conic-gradient(#f3f4f7 0 25%,#fff 0 50%) 0 0/16px 16px}
+.apcard .imgs{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;margin:10px 0}
+.apcard .imgs canvas{flex:0 1 auto}
+.apcard .tf{margin-top:10px}.apcard .tf .row{justify-content:space-between;margin-bottom:4px;font-size:14px;font-weight:600}
+.apcard .tf textarea{font-size:15px}
+.apcard .tf .cnt.over{color:var(--cl)}
+.aptheme{display:flex;gap:8px;flex-wrap:wrap}.aptheme button{border-radius:99px;min-height:40px}.aptheme button.on{background:var(--tl);color:#fff;border-color:var(--tl)}
+.compl{list-style:none;padding:0;margin:8px 0 0}.compl li{padding:6px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px}
+.compl .y{color:var(--ok)}.compl .x{color:var(--cl)}.compl .u{color:var(--mut)}
+.setstrip{display:flex;gap:10px;overflow-x:auto;padding:8px 0}.setstrip figure{margin:0;flex:none;width:130px;font-size:12px}.setstrip canvas,.setstrip img{width:130px;height:130px;border:1px solid var(--line);border-radius:10px;background:#fff;object-fit:contain;display:block}
+.setstrip figcaption{margin-top:4px;line-height:1.3}.setstrip .kept{opacity:.55}
+</style>
+<section class="view" id="v-aplus">
+  <h1>A+ Content &amp; Brand Story</h1>
+  <p class="mut" style="max-width:72ch">Ready-to-upload images at Amazon's exact sizes, built from your product photo and listing, plus the text for every field. Needs Brand Registry. Upload in Seller Central → Advertising → A+ Content Manager.</p>
+  <div class="card" style="margin-bottom:16px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 style="margin:0 0 6px">Style</h3><div class="aptheme" id="aptheme"></div></div>
+    <div class="row"><label class="btn" for="logoup" style="cursor:pointer">Upload your logo</label><input type="file" id="logoup" accept="image/png,image/jpeg,image/webp" hidden><button class="pri" type="button" id="apzip">Download all images (ZIP)</button></div></div>
+    <p class="sm mut" id="apnote" style="margin:10px 0 0"></p></div>
+  <h2>A+ Content (Basic)</h2>
+  <div class="apgrid" id="apA"></div>
+  <h2 style="margin-top:28px">Brand Story</h2>
+  <div class="apgrid" id="apB"></div>
+</section>
 
 <!-- TRACKER -->
 <section class="view" id="v-tracker">
@@ -777,7 +805,7 @@ function changesList(F,L){const p=curP(),out=[],v=k=>(F[k]&&F[k].v||'').trim();c
  const miss=ATTRS.filter(a=>a[2]&&!v(a[0])).map(a=>a[1].replace(/ \(comma-separated\)/,''));const sug=ATTRS.filter(a=>F[a[0]]&&F[a[0]].src==='suggested').length;
  if(miss.length||sug)out.push([`Fill in item details`,`${miss.length?`Missing: ${miss.join(', ')}. `:''}${sug?`${sug} filled in by ListGlow, so please confirm them below.`:''}`,`${where} Product details / More details`]);
  const ni=(p.images||[]).length;if(ni<7)out.push([`Add ${7-ni} image${7-ni>1?'s':''}`,`${ni} of 7 image slots used. Designs are ready in Product Image Studio.`,`${where} Images`]);
- if(!p.aplus)out.push(['Create A+ Content','Use the A+ copy on this page. Needs Brand Registry.','Seller Central → Advertising → A+ Content Manager']);
+ if(!p.aplus)out.push(['Create A+ Content and a Brand Story','Images at Amazon\'s exact sizes and all the text are ready in A+ & Brand Story. Needs Brand Registry.','Seller Central → Advertising → A+ Content Manager']);
  if(p.videos===0)out.push(['Add a product video','A short demo video helps shoppers decide.','Seller Central → Catalog → Upload & manage videos']);
  return out}
 let BUILT=null;
@@ -795,8 +823,94 @@ function renderBuilder(){const F=deriveFacts();BUILT=buildListing(F);const ch=ch
  $('#aplus').innerHTML=BUILT.aplus.map((m,i)=>`<div style="margin-bottom:12px"><b>${i===0?'Header banner':i===BUILT.aplus.length-1?'Brand story':'Feature module '+i}: ${esc(m.h)}</b><br>${m.b?`<span class="mut">${esc(m.b)}</span>`:'<span class="tag bad">Add “About your brand” above</span>'}</div>`).join('');
  $('#faq').innerHTML=BUILT.faq.map(q=>`<p><b>${esc(q[0])}</b><br><span class="mut">${esc(q[1])}</span></p>`).join('')||'<p class="mut">Add size, material, weight and what\'s in the box above to generate answers.</p>'}
 
+/* ---------- compliance check + generated image set ---------- */
+function slotVariants(def,gen){return def.styles.map((sty,i)=>({id:`${def.id}:${sty}:${gen}`,style:sty,name:STYLE_N[sty],theme:THEMES[(gen+i)%THEMES.length],pre:preScore(def.id,sty,labC,labE)}))}
+function rankList(slot,vs){const anyVotes=vs.some(v=>eloOf(slot,v.id).n);return vs.slice().sort((a,b)=>anyVotes?(eloOf(slot,b.id).r+b.pre.s*.01)-(eloOf(slot,a.id).r+a.pre.s*.01):b.pre.s-a.pre.s)}
+function bestFor(def){if(def.id==='lifestyle'){const u=(LAB.uploads||[])[0];return u?{id:'lifestyle:photo:0',style:'photo',name:'Your photo 1',theme:THEMES[0],pre:{s:75,why:[]},eU:u}:null}
+ const vs=slotVariants(def,LAB.gen[def.id]||0);const ctl=LAB.control[def.id]&&vs.find(v=>v.id===LAB.control[def.id]);return ctl||rankList(def.id,vs)[0]}
+let SETPLAN=[];
+async function renderCompliance(){const box=$('#compl');if(!box)return;const S=srcList(),listing=S.filter(s=>s.kind==='listing');if(!labC)labC=labContent();if(!labE)labE=await loadImg(S[labSrc]?S[labSrc].u:'');try{await document.fonts.ready}catch(e){}const es=await Promise.all(listing.map(s=>loadImg(s.u)));
+ const m=es[0],L=[];const ck=(ok,txt)=>L.push([ok,txt]);
+ ck(listing.length>0?1:0,listing.length?'Has a main image':'No main image');
+ if(m&&m.an){ck(m.an.white>=.97?1:0,m.an.white>=.97?'Main image background is pure white':'Main image background isn\'t pure white (RGB 255)');ck(m.an.fill>=85?1:0,`Product fills ${m.an.fill}% of the main image${m.an.fill>=85?'':' (needs 85% or more)'}`)}else if(m)ck(null,'Main image background and fill: upload your original main photo so ListGlow can check them');
+ const low=es.map((e,i)=>e&&e.w&&Math.max(e.w,e.h)<1000?i+1:0).filter(Boolean);ck(low.length?0:1,low.length?`Image${low.length>1?'s':''} ${low.join(', ')} under 1000px, so zoom won't work`:'All images are 1000px or larger');
+ ck(listing.length>=6?1:0,`${listing.length} image${listing.length===1?'':'s'}. Amazon recommends at least 6 plus a video`);
+ // plan: replace failing/missing slots
+ const needMain=!m||(m.an&&(m.an.white<.97||m.an.fill<85))||(m&&Math.max(m.w,m.h)<1000);SETPLAN=[];
+ SLOTDEF.forEach((def,i)=>{const e=es[i];const fail=i===0?needMain:(!e||Math.max(e.w,e.h)<1000);if(i>=7)return;
+  if(fail){const v=bestFor(def);SETPLAN.push({def,i,v,why:!e?'missing':i===0?'fixes main image':'under 1000px'})}else SETPLAN.push({def,i,keep:true,u:listing[i].u})});
+ const gen=SETPLAN.filter(p=>!p.keep&&p.v),skip=SETPLAN.filter(p=>!p.keep&&!p.v);
+ box.innerHTML=`<div class="row" style="justify-content:space-between"><h3 style="margin:0">Amazon image compliance</h3><span class="tag ${L.some(x=>x[0]===0)?'bad':''}">${L.filter(x=>x[0]===0).length} issue${L.filter(x=>x[0]===0).length===1?'':'s'}</span></div>
+ <ul class="compl">${L.map(x=>`<li><span class="${x[0]===1?'y':x[0]===0?'x':'u'}">${x[0]===1?'✓':x[0]===0?'✗':'•'}</span><span>${esc(x[1])}</span></li>`).join('')}</ul>
+ ${gen.length?`<h3 style="margin:16px 0 4px">Generated image set: ${gen.length} image${gen.length>1?'s':''} to add or replace</h3><p class="sm mut" style="margin:0">Each one is the current leader or winner for its slot. Files are named the way Amazon expects (ASIN.MAIN, ASIN.PT01…), 2000×2000 JPEG.</p>
+ <div class="setstrip">${SETPLAN.map((p,k)=>p.keep?`<figure class="kept"><img src="${esc(p.u)}" alt="" referrerpolicy="no-referrer"><figcaption>${p.def.n}<br>keep current</figcaption></figure>`:p.v?`<figure><canvas id="set${k}"></canvas><figcaption><b>${esc(fileName(p.i))}</b><br>${p.def.n} · ${esc(p.why)}</figcaption></figure>`:`<figure><div style="width:130px;height:130px;border:2px dashed var(--line);border-radius:10px;display:grid;place-items:center;text-align:center;padding:8px" class="sm mut">Upload a real photo</div><figcaption>${p.def.n} · ${esc(p.why)}</figcaption></figure>`).join('')}</div>
+ <div class="row"><button class="pri" type="button" id="setzip">Download image set (ZIP)</button>${skip.length?`<span class="sm mut">${skip.map(p=>p.def.n).join(', ')} needs a real photo of your product. Use + Upload photos.</span>`:''}</div>
+ ${needMain&&m&&m.an&&m.an.white<.97?'<p class="sm" style="color:var(--cl);margin:8px 0 0">Your main photo isn\'t on white, so a compliant main image can\'t be made from it. Upload a product photo shot on white, select it above, and the main image regenerates.</p>':''}`:'<p class="sm mut" style="margin:10px 0 0">Every slot is covered. Use the variants below to test better versions.</p>'}`;
+ for(let k=0;k<SETPLAN.length;k++){const p=SETPLAN[k];if(p.keep||!p.v)continue;const cv=$('#set'+k);if(cv){if(p.v.eU)p.v.e=await loadImg(p.v.eU);drawV(cv,p.v,260)}}
+ const z=$('#setzip');if(z)z.onclick=async()=>{const files=[];for(const p of SETPLAN){if(p.keep||!p.v)continue;if(p.v.eU&&!p.v.e)p.v.e=await loadImg(p.v.eU);const cv=document.createElement('canvas');drawV(cv,p.v,2000);files.push({name:fileName(p.i),canvas:cv,type:'image/jpeg'})}zipDownload(files,`${st.asin}-image-set.zip`)}}
+const fileName=i=>`${st.asin}.${i===0?'MAIN':'PT0'+i}.jpg`;
+let JSZ=null;function loadZip(){return JSZ||(JSZ=new Promise((res,rej)=>{if(window.JSZip)return res(window.JSZip);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>window.JSZip?res(window.JSZip):rej(new Error('zip'));s.onerror=()=>{JSZ=null;rej(new Error('zip'))};document.head.appendChild(s)}))}
+const toBlobP=(cv,type)=>new Promise((res,rej)=>{try{cv.toBlob(b=>b?res(b):rej(new Error('blob')),type||'image/png',.92)}catch(e){rej(e)}});
+function saveBlob(b,name){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)}
+async function zipDownload(files,zipName){if(!files.length){toast('Nothing to download.');return}toast('Preparing images…');let blobs;
+ try{blobs=await Promise.all(files.map(f=>toBlobP(f.canvas,f.type)))}catch(e){toast('Amazon blocks saving its photos from here. Upload your original product photo in Product Image Studio, then download again.');return}
+ try{const Z=await loadZip();const z=new Z();files.forEach((f,i)=>z.file(f.name,blobs[i]));saveBlob(await z.generateAsync({type:'blob'}),zipName);toast(`Downloaded ${files.length} images`)}
+ catch(e){files.forEach((f,i)=>setTimeout(()=>saveBlob(blobs[i],f.name),i*400));toast(`Downloading ${files.length} images one by one`)}}
+/* ---------- A+ Content & Brand Story ---------- */
+const AP_THEMES=[{n:'Cobalt',bg:'#eef0ff',dk:'#12131a',acc:'#3a4bff',ink:'#12131a',sub:'#5b5e70',lt:'#cdf560'},{n:'Forest',bg:'#edf5e7',dk:'#14261a',acc:'#2f7a3e',ink:'#14261a',sub:'#4f5b45',lt:'#cdeb8b'},{n:'Charcoal',bg:'#f3f3f3',dk:'#1c1c1c',acc:'#e04a2c',ink:'#1c1c1c',sub:'#555555',lt:'#ffb199'},{n:'Sand',bg:'#f7f1e8',dk:'#2b2219',acc:'#b5651d',ink:'#2b2219',sub:'#6b5d4f',lt:'#f2c48d'}];
+const bgH=(x,W,H,c)=>{x.fillStyle=c;x.fillRect(0,0,W,H)};
+const fit=(s,n)=>{s=(s||'').replace(/\s+/g,' ').trim();if(s.length<=n)return s;const c=s.slice(0,n-1);return c.slice(0,Math.max(c.lastIndexOf(' '),n*.6)).replace(/[,;:–-]\s*$/,'')+'…'};
+let apLogo=null;
+function wordmark(x,W,H,brand,t,onDark){const name=brand||'Your brand';let px=H*.42;x.font=F(700,px,1);while(x.measureText(name).width>W*.86&&px>8){px-=2;x.font=F(700,px,1)}x.textAlign='center';x.textBaseline='middle';x.fillStyle=onDark?'#fff':t.ink;x.fillText(name,W/2,H*.47);x.fillStyle=onDark?t.lt:t.acc;const w=Math.min(W*.86,x.measureText(name).width);x.fillRect(W/2-w*.18,H*.47+px*.62,w*.36,Math.max(2,H*.03));x.textAlign='left';x.textBaseline='alphabetic'}
+function logoDraw(x,W,H,t,c,onDark){if(apLogo){const r=Math.min(W*.9/apLogo.w,H*.8/apLogo.h);const w=apLogo.w*r,h=apLogo.h*r;x.drawImage(apLogo.img,(W-w)/2,(H-h)/2,w,h)}else wordmark(x,W,H,c.brand,t,onDark)}
+function apAssets(){const t=AP_THEMES[LAB.apTheme||0],c=labC,F2=deriveFacts(),B=BUILT||buildListing(F2),pb=c.benefits,brand=c.brand||'Your brand',prodT=(F2.product&&F2.product.v)||c.headline;
+ const det=(B.specs||[]).filter(r=>!/^(Brand|Product type|Manufacturer|Special features|Who it's for|Number of items)$/.test(r[0])).slice(0,5);
+ const zoom=(f)=>(x,W,H)=>{bgH(x,W,H,'#fff');const e=labE;const b=(e&&e.an&&e.an.bbox)||{x:.03,y:.03,w:.94,h:.94};const Wp=e?e.w:1000,Hp=e?e.h:1000,side=.6*Math.max(b.w*Wp,b.h*Hp);const cw=Math.min(1,side/Wp),ch=Math.min(1,side/Hp);const cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));prod(x,e,0,0,W,H,{crop:{x:cl(b.x+b.w/2-cw/2,0,1-cw),y:cl(b.y+b.h*f-ch/2,0,1-ch),w:cw,h:ch},cover:1})};
+ const A=[
+ {id:'logo',grp:'A',mod:'Standard Company Logo',sizes:[[600,180]],type:'image/png',draw:[(x,W,H)=>logoDraw(x,W,H,t,c,false)],text:[],note:apLogo?'Your uploaded logo.':'A text wordmark of your brand name. Upload your real logo for this module; it must match your registered brand.'},
+ {id:'header',grp:'A',mod:'Standard Image Header with Text',sizes:[[970,600]],draw:[(x,W,H)=>{bgH(x,W,H,t.bg);x.fillStyle='#fff';rr(x,W*.5,H*.08,W*.46,H*.84,H*.05);x.fill();prod(x,labE,W*.53,H*.12,W*.4,H*.76);x.fillStyle=t.acc;x.font=F(700,H*.04);x.fillText(brand.toUpperCase(),W*.06,H*.2);x.fillStyle=t.ink;x.font=F(700,H*.085,1);const h=wrapT(x,prodT,W*.06,H*.33,W*.4,H*.1,3);let y=H*.33+h+H*.04;pb.slice(0,3).forEach(b=>{x.fillStyle=t.acc;x.beginPath();x.arc(W*.075,y-H*.018,H*.022,0,7);x.fill();tick(x,W*.075,y-H*.018,H*.022,'#fff');x.fillStyle=t.ink;x.font=F(600,H*.04);y+=wrapT(x,b.lead,W*.1,y,W*.36,H*.05,1)+H*.035})}],
+  text:[['Headline',fit(`${brand} ${prodT}`,150)],['Body text',fit(B.aplus[0]&&B.aplus[0].b||'',500)]]},
+ {id:'three',grp:'A',mod:'Standard Three Images & Text',sizes:[[300,300],[300,300],[300,300]],draw:[(x,W,H)=>{bgH(x,W,H,t.bg);prod(x,labE,W*.08,H*.08,W*.84,H*.84,{multiply:1})},zoom(.25),zoom(.75)],
+  text:pb.slice(0,3).flatMap((b,i)=>[[`Image ${i+1} headline`,fit(b.lead,160)],[`Image ${i+1} body text`,fit(b.detail||b.lead,1000)]])},
+ {id:'overlay',grp:'A',mod:'Standard Image & Dark Text Overlay',sizes:[[970,300]],draw:[(x,W,H)=>{bgH(x,W,H,t.dk);const g=x.createLinearGradient(W*.45,0,W,0);g.addColorStop(0,t.dk);g.addColorStop(1,t.acc);x.fillStyle=g;x.fillRect(W*.45,0,W*.55,H);x.fillStyle='#fff';rr(x,W*.66,H*.1,W*.28,H*.8,H*.06);x.fill();prod(x,labE,W*.68,H*.14,W*.24,H*.72)}],
+  text:[['Headline (overlaid by Amazon on the left)',fit(pb[1]?pb[1].lead:prodT,70),70],['Body text',fit(pb[1]&&pb[1].detail||B.aplus[0].b||'',300)]],note:'Amazon overlays your headline and body text on the left side, so that area is kept clear.'},
+ {id:'specs',grp:'A',mod:'Standard Single Image & Highlights',sizes:[[300,300]],draw:[(x,W,H)=>{bgH(x,W,H,'#fff');prod(x,labE,W*.06,H*.06,W*.88,H*.88)}],
+  text:[['Headline','Specifications'],...det.map((r,i)=>[`Highlight ${i+1}`,`${r[0]}: ${r[1]}`])]}];
+ const qa=(B.faq||[]).slice(0,3);
+ const Bs=[
+ {id:'bsbg',grp:'B',mod:'Brand Carousel Background (required)',sizes:[[1464,625],[463,625]],labels:['Desktop','Mobile'],draw:[(x,W,H)=>{bgH(x,W,H,t.dk);x.fillStyle=t.acc;x.globalAlpha=.25;x.beginPath();x.arc(W*.78,H*.5,H*.62,0,7);x.fill();x.globalAlpha=1;x.save();x.fillStyle='#fff';rr(x,W*.62,H*.14,W*.32,H*.72,H*.05);x.fill();x.restore();prod(x,labE,W*.64,H*.18,W*.28,H*.64);
+   x.save();x.translate(W*.06,H*.22);logoDraw(x,W*.26,H*.2,t,c,true);x.restore();x.fillStyle=t.lt;x.fillRect(W*.06,H*.48,W*.05,H*.012);x.fillStyle='#d9dcef';x.font=F(500,H*.045);wrapT(x,fit(prodT,40),W*.06,H*.6,W*.28,H*.06,2)},
+  (x,W,H)=>{bgH(x,W,H,t.dk);x.save();x.translate(W*.08,H*.06);logoDraw(x,W*.84,H*.14,t,c,true);x.restore();x.fillStyle='#fff';rr(x,W*.12,H*.32,W*.76,H*.6,H*.04);x.fill();prod(x,labE,W*.16,H*.35,W*.68,H*.54)}],
+  text:[['Headline',fit(`Meet ${brand}`,30),30],['Body text',fit(F2.about&&F2.about.v||`${prodT} from ${brand}. ${pb[0]?pb[0].lead+'.':''}`,135),135]],note:'Amazon recommends keeping the brand name in the left third of the background.'},
+ {id:'bslogo',grp:'B',mod:'Brand Logo & Description',sizes:[[315,145]],type:'image/png',draw:[(x,W,H)=>logoDraw(x,W,H,t,c,false)],
+  text:[['Description',fit(F2.about&&F2.about.v?`${F2.about.v} ${pb.slice(0,3).map(b=>b.lead).join(' · ')}`:`${brand} makes ${(w=>/(s|x|z|ch|sh)$/.test(w)?w+'es':w+'s')(prodT.toLowerCase())}. What sets them apart: ${joinList(pb.slice(0,3).map(b=>b.lead.toLowerCase()))}.`,450),450]],note:F2.about&&F2.about.v?'':'Tip: add a sentence about who you are in AI Listing Blueprint → About your brand, and it appears here.'},
+ {id:'bsf1',grp:'B',mod:'Brand Focus Image',sizes:[[362,453]],draw:[(x,W,H)=>{bgH(x,W,H,t.bg);prod(x,labE,W*.06,H*.08,W*.88,H*.84,{multiply:1})}],text:[['Headline',fit(prodT,30),30],['Body text',fit(pb[0]?`${pb[0].lead}. ${pb[0].detail||''}`:'',135),135]]},
+ {id:'bsf2',grp:'B',mod:'Brand Focus Image',sizes:[[362,453]],draw:[zoom(.3)],text:[['Headline',fit(pb[1]?pb[1].lead:'Made to last',30),30],['Body text',fit(pb[1]?pb[1].detail||pb[1].lead:'',135),135]]},
+ {id:'bsasin',grp:'B',mod:'Brand ASIN & Store Showcase',sizes:[[166,182]],draw:[(x,W,H)=>{bgH(x,W,H,'#fff');prod(x,labE,W*.06,H*.06,W*.88,H*.88)}],text:[['Headline',fit(`Shop ${brand}`,30),30],['ASIN',st.asin]],note:'Add up to 4 of your ASINs. Clip your other products to make their cards.'},
+ {id:'bsqa',grp:'B',mod:'Brand Q&A',sizes:[],draw:[],text:qa.length?qa.map((q,i)=>[`Question & answer ${i+1}`,`${q[0]} ${q[1]}`]):[['Questions','Add size, material and what\'s in the box in Blueprint to generate answers.']],note:'Up to 3 questions, 750 characters combined.'}];
+ return A.concat(Bs)}
+async function renderAplus(){labLoad();BUILT=null;try{renderBuilder()}catch(e){}labC=labContent();const S=srcList();labE=await loadImg(S[labSrc]?S[labSrc].u:'');try{await document.fonts.ready}catch(e){}
+ apLogo=LAB.logo?await new Promise(r=>{const i=new Image();i.onload=()=>r({img:i,w:i.naturalWidth,h:i.naturalHeight});i.onerror=()=>r(null);i.src=LAB.logo}):null;
+ $('#aptheme').innerHTML=AP_THEMES.map((th,i)=>`<button type="button" data-apt="${i}" class="${(LAB.apTheme||0)===i?'on':''}">${th.n}</button>`).join('');
+ $('#apnote').textContent=`Built from ${S[labSrc]&&S[labSrc].kind==='upload'?'your uploaded photo':'your listing photo'} (change it in Product Image Studio). Images stay under Amazon's 2 MB limit. Check every claim before submitting.`;
+ const as=apAssets();const card=(a)=>`<div class="card apcard"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(a.mod)}</h3>${a.sizes.length?`<span class="tag gr">${a.sizes.map(s=>s.join('×')).filter((v,i,arr)=>arr.indexOf(v)===i).join(' · ')} px</span>`:'<span class="tag gr">Text only</span>'}</div>
+  ${a.sizes.length?`<div class="imgs">${a.sizes.map((s,i)=>`<canvas id="ap-${a.id}-${i}" title="${a.labels?a.labels[i]:''}"></canvas>`).join('')}</div><div class="row" style="margin-bottom:4px"><button class="cp" type="button" data-apdl="${a.id}">Download image${a.sizes.length>1?'s':''}</button></div>`:''}
+  ${a.note?`<p class="sm mut" style="margin:6px 0 0">${esc(a.note)}</p>`:''}
+  ${a.text.map((tx,i)=>`<div class="tf"><div class="row"><span>${esc(tx[0])}</span><span class="row" style="gap:6px">${tx[2]?`<span class="cnt ${tx[1].length>tx[2]?'over':''}">${tx[1].length}/${tx[2]}</span>`:''}<button class="cp" type="button" data-apcp="${a.id}-${i}">Copy</button></span></div><textarea id="apt-${a.id}-${i}" rows="${tx[1].length>120?3:2}">${esc(tx[1])}</textarea></div>`).join('')}</div>`;
+ $('#apA').innerHTML=as.filter(a=>a.grp==='A').map(card).join('');$('#apB').innerHTML=as.filter(a=>a.grp==='B').map(card).join('');
+ as.forEach(a=>a.sizes.forEach((s,i)=>{const cv=$(`#ap-${a.id}-${i}`);if(!cv)return;cv.width=s[0];cv.height=s[1];const disp=Math.min(1,(a.sizes.length>1?190:400)/s[0]);cv.style.width=Math.round(s[0]*disp)+'px';const x=cv.getContext('2d');x.textBaseline='alphabetic';try{a.draw[i](x,s[0],s[1])}catch(err){console.error(err)}}));
+ window._apAssets=as}
+const apFiles=(ids)=>{const out=[];(window._apAssets||[]).filter(a=>!ids||ids.includes(a.id)).forEach((a,ai)=>a.sizes.forEach((s,i)=>{const cv=$(`#ap-${a.id}-${i}`);if(cv)out.push({name:`${st.asin}-${a.grp==='A'?'aplus':'brandstory'}-${a.id}${a.sizes.length>1?'-'+(a.labels?a.labels[i].toLowerCase():i+1):''}-${s[0]}x${s[1]}.${(a.type||'image/jpeg')==='image/png'?'png':'jpg'}`,canvas:cv,type:a.type||'image/jpeg'})}));return out};
+$('#apA').addEventListener('click',apClick);$('#apB').addEventListener('click',apClick);
+function apClick(e){const d=e.target.closest('[data-apdl]'),c=e.target.closest('[data-apcp]');if(d){const f=apFiles([d.dataset.apdl]);if(f.length===1){toBlobP(f[0].canvas,f[0].type).then(b=>{saveBlob(b,f[0].name);toast('Downloading '+f[0].name)}).catch(()=>toast('Amazon blocks saving its photos from here. Upload your original photo in Product Image Studio.'))}else zipDownload(f,`${st.asin}-${d.dataset.apdl}.zip`)}if(c)copy($('#apt-'+c.dataset.apcp).value)}
+$('#apzip').addEventListener('click',()=>zipDownload(apFiles(),`${st.asin}-aplus-brand-story.zip`));
+$('#aptheme').addEventListener('click',e=>{const b=e.target.closest('[data-apt]');if(!b)return;LAB.apTheme=+b.dataset.apt;labSave();renderAplus()});
+$('#logoup').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const u=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
+ const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});if(!im){toast('That file couldn\'t be read.');return}const m=Math.min(1,800/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*m);cv.height=Math.round(im.naturalHeight*m);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+ LAB.logo=cv.toDataURL('image/png');try{labSave()}catch(x){}e.target.value='';renderAplus();toast('Logo added')});
+
 /* ---------- routing ---------- */
-const NAV=[['Workspace'],['products','My products','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Analyze'],['overview','Overview','M3 12l9-8 9 8M5 10v10h14V10'],['analyzer','ASIN Analyzer','M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5'],['keywords','Keyword Intelligence','M4 7h16M4 12h16M4 17h10'],['competitors','Competitor Analysis','M5 20V10M12 20V4M19 20v-7'],['Optimize'],['blueprint','AI Listing Blueprint','M4 20h4L19 9l-4-4L4 16zM13 7l4 4'],['preview','Listing Preview Studio','M3 5h18v12H3zM8 21h8M12 17v4'],['images','Product Image Studio','M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01'],['Grow'],['tracker','Organic Rank Tracker','M3 17l6-6 4 4 8-8M15 7h6v6'],['plan','Growth Reports','M6 3h9l4 4v14H6zM9 12h7M9 16h7'],['Account'],['account','Account & billing','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6'],['setup','Setup','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L14.5 3h-5l-.3 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L5.1 11a7 7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.3 2.5h5l.3-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6c.1-.3.1-.7.1-1z']];
+const NAV=[['Workspace'],['products','My products','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Analyze'],['overview','Overview','M3 12l9-8 9 8M5 10v10h14V10'],['analyzer','ASIN Analyzer','M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5'],['keywords','Keyword Intelligence','M4 7h16M4 12h16M4 17h10'],['competitors','Competitor Analysis','M5 20V10M12 20V4M19 20v-7'],['Optimize'],['blueprint','AI Listing Blueprint','M4 20h4L19 9l-4-4L4 16zM13 7l4 4'],['preview','Listing Preview Studio','M3 5h18v12H3zM8 21h8M12 17v4'],['images','Product Image Studio','M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01'],['aplus','A+ & Brand Story','M4 4h16v6H4zM4 14h7v6H4zM15 14h5v6h-5z'],['Grow'],['tracker','Organic Rank Tracker','M3 17l6-6 4 4 8-8M15 7h6v6'],['plan','Growth Reports','M6 3h9l4 4v14H6zM9 12h7M9 16h7'],['Account'],['account','Account & billing','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6'],['setup','Setup','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L14.5 3h-5l-.3 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L5.1 11a7 7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.3 2.5h5l.3-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6c.1-.3.1-.7.1-1z']];
 $('#navl').innerHTML=NAV.map(n=>n.length===1?`<div class="sgrp">${n[0]}</div>`:`<a href="#${n[0]}"><svg viewBox="0 0 24 24"><path d="${n[2]}"/></svg>${n[1]}</a>`).join('');
 
 
@@ -937,14 +1051,14 @@ $('#apiclear').addEventListener('click',()=>{try{localStorage.removeItem('as-api
 let CURIMG=[],MISSING=[],ROUNDS=[];
 const DEMO={CUR,OPT0,KW,COMP,PK,CURIMG,MISSING,ROUNDS};
 const SLOTDEF=[
- {id:'main',n:'Main image',styles:['fill80','fill85','fill90','fill85s'],rule:'Amazon rule: pure white background, product fills about 85% of the frame, no text, logos or props. Only the main image can be A/B tested in Manage Your Experiments.'},
+ {id:'main',n:'Main image',styles:['fill85','fill90','fill85s','fill90s'],rule:'Amazon rule: pure white background, product fills about 85% of the frame, no text, logos or props. Only the main image can be A/B tested in Manage Your Experiments.'},
  {id:'benefits',n:'Benefits',styles:['split','orbit','tiles','splitDark'],rule:'Secondary image. Built from your bullet points: short, readable at phone size.'},
  {id:'size',n:'Size & specs',styles:['dims','table','dimsDark'],rule:'Built from your product details. Check every measurement before using it.'},
  {id:'features',n:'Feature checklist',styles:['check','badges','checkDark'],rule:'Built from your bullet points. Only claims that are already in your listing.'},
  {id:'lifestyle',n:'Lifestyle',styles:[],rule:'Needs a real photo of your product in use.'},
  {id:'closeup',n:'Close-up',styles:['zoomC','zoomT','zoomB'],rule:'Zoomed crops of your photo. Sharpest with your original high-resolution upload.'},
  {id:'brand',n:'Brand story',styles:['brand','brandDark'],rule:'Brand name, product and your top benefits. No new claims.'}];
-const STYLE_N={fill80:'80% fill',fill85:'85% fill',fill90:'90% fill',fill85s:'85% fill + soft shadow',split:'Split: photo + benefits',orbit:'Callouts around product',tiles:'Headline + icon tiles',splitDark:'Split, dark',dims:'Dimensions',table:'Spec table',dimsDark:'Dimensions, dark',check:'Checklist',badges:'Badges',checkDark:'Checklist, dark',zoomC:'Zoom: centre',zoomT:'Zoom: top',zoomB:'Zoom: bottom',brand:'Brand card',brandDark:'Brand card, dark',photo:'Your photo'};
+const STYLE_N={fill80:'80% fill',fill85:'85% fill',fill90:'90% fill',fill85s:'85% fill + soft shadow',fill90s:'90% fill + soft shadow',split:'Split: photo + benefits',orbit:'Callouts around product',tiles:'Headline + icon tiles',splitDark:'Split, dark',dims:'Dimensions',table:'Spec table',dimsDark:'Dimensions, dark',check:'Checklist',badges:'Badges',checkDark:'Checklist, dark',zoomC:'Zoom: centre',zoomT:'Zoom: top',zoomB:'Zoom: bottom',brand:'Brand card',brandDark:'Brand card, dark',photo:'Your photo'};
 const THEMES=[{bg:'#f3f5ff',ink:'#12131a',acc:'#3a4bff',sub:'#5b5e70'},{bg:'#f2fbe6',ink:'#14200a',acc:'#4d7a00',sub:'#4f5b45'},{bg:'#fff3ee',ink:'#2a1410',acc:'#d9472a',sub:'#6b4a42'},{bg:'#f5f5f5',ink:'#111111',acc:'#111111',sub:'#555555'}];
 let labSrc=0,labSlot='main',LAB=null,labVariants=[],labE=null,labC=null;
 const IMGC=new Map();
@@ -996,6 +1110,7 @@ const LS={
  fill85:(x,S,t,c,e)=>{bg(x,S,'#fff');prod(x,e,S*.075,S*.075,S*.85,S*.85)},
  fill90:(x,S,t,c,e)=>{bg(x,S,'#fff');prod(x,e,S*.05,S*.05,S*.9,S*.9)},
  fill85s:(x,S,t,c,e)=>{bg(x,S,'#fff');prod(x,e,S*.075,S*.065,S*.85,S*.85,{shadow:1})},
+ fill90s:(x,S,t,c,e)=>{bg(x,S,'#fff');prod(x,e,S*.05,S*.04,S*.9,S*.9,{shadow:1})},
  split:(x,S,t,c,e,dk)=>{const ink=dk?'#fff':t.ink,acc=dk?'#cdf560':t.acc,sub=dk?'#c3c8e8':t.sub;bg(x,S,dk?'#12131a':t.bg);
   if(dk){x.fillStyle='#fff';rr(x,S*.04,S*.1,S*.5,S*.8,S*.04);x.fill();prod(x,e,S*.07,S*.14,S*.44,S*.72)}else prod(x,e,S*.03,S*.08,S*.53,S*.84,{multiply:1});
   x.textBaseline='alphabetic';let y=S*.16;x.fillStyle=ink;x.font=F(700,S*.048,1);y+=wrapT(x,c.headline,S*.6,y,S*.36,S*.058,2)+S*.02;
@@ -1032,7 +1147,7 @@ const LS={
  photo:(x,S,t,c,e)=>{bg(x,S,'#fff');prod(x,e,0,0,S,S,{cover:1,crop:{x:0,y:0,w:1,h:1}})}};
 function drawV(cv,v,size){cv.width=cv.height=size;const x=cv.getContext('2d');x.textBaseline='alphabetic';try{LS[v.style](x,size,v.theme,labC,v.e||labE)}catch(err){bg(x,size,'#fff');x.fillStyle='#c00';x.font=F(600,size*.04);x.fillText('Could not draw',size*.1,size*.5);console.error(err)}}
 function preScore(slot,style,c,e){let s=80,why=[];
- if(slot==='main'){const f={fill80:80,fill85:85,fill90:90,fill85s:85}[style];s=96-Math.abs(87-f)*2.2+(style==='fill85s'?2:0);why.push(`${f}% fill`);if(e&&e.an&&e.an.white<.9){s-=35;why.push('photo isn\'t on white')}if(e&&e.w<1000){s-=10;why.push('source under 1000 px')}}
+ if(slot==='main'){const f={fill85:85,fill90:90,fill85s:85,fill90s:90}[style];s=94-Math.abs(88-f)*1.2+(/s$/.test(style)?2:0);why.push(`${f}% fill`);if(e&&e.an&&e.an.white<.9){s-=35;why.push('photo isn\'t on white')}if(e&&e.w<1000){s-=10;why.push('source under 1000 px')}}
  else if(slot==='lifestyle'){s=75}
  else{const bs=c.benefits.slice(0,style==='tiles'?3:4),words=bs.reduce((a,b)=>a+b.lead.split(/\s+/).length,0);s=90-Math.max(0,words-12)*1.5;if(/Dark/.test(style)){s+=2;why.push('high contrast')}if(style==='orbit'||style==='badges'){s-=4;why.push('busier layout')}if(style==='tiles'){s+=1;why.push('3 short points')}
   if((slot==='size')&&!c.dims){s-=15;why.push('no dimensions found')}if(slot==='closeup'&&e&&e.w<1500){s-=8;why.push('upload a sharper photo')}}
@@ -1044,7 +1159,7 @@ function renderImages(){labLoad();const S=srcList();if(labSrc>=S.length)labSrc=0
  $('#imgsrc').textContent=LIVE?'Detected from your listing. Tap the photo ListGlow should design with (a clean shot on white works best). Upload your original photos for sharper, downloadable results.':'Sample product with drawn stand-ins. Clip a real listing to design with your own photos.';
  $('#srcs').innerHTML=S.map((s,i)=>`<button class="src ${i===labSrc?'on':''}" data-src="${i}" type="button"><div class="th"><img src="${esc(s.u)}" alt="" referrerpolicy="no-referrer"></div><b class="sm" style="display:block;margin-top:6px">${s.kind==='upload'?'Your upload':i===0?'Main image':'Image '+(i+1)}${i===labSrc?' · designing with this':''}</b><ul id="chk${i}"><li class="u">Checking…</li></ul></button>`).join('')+`<label class="upl" for="upl"><span><b>+ Upload photos</b><br><span class="sm">Your originals: sharper and downloadable</span></span></label>`;
  S.forEach((s,i)=>loadImg(s.u).then(e=>{const el=$('#chk'+i);if(el)el.innerHTML=checksHtml(e,i,s.kind)}));
- renderSlotbar();renderSlot();
+ renderSlotbar();renderSlot();renderCompliance();
  $('#abrules').innerHTML=['ListGlow designs variants from your real photo and listing text, then scores them (an estimate based on Amazon\'s rules and readability).','The quick preference test ranks variants by who would click. Pass your phone around. It\'s a small sample, so treat it as a first filter.','The live test runs on real shoppers in Amazon\'s Manage Your Experiments (Brand Registry, enough traffic). Amazon recommends 8–10 weeks. Only the main image can be split-tested there.','Other slots use a before/after test: note sessions and units for the same length of time before and after the change. Weaker evidence, but still useful.','When a result reaches 95% confidence, ListGlow marks the winner automatically, makes it the new control and suggests the next challenger.'].map(x=>`<li style="margin-bottom:8px">${x}</li>`).join('')}
 function checksHtml(e,i,kind){if(!e)return'<li class="x">✗ Couldn\'t load this image here</li>';const L=[];
  L.push(e.w>=1000?`<li class="y">✓ ${e.w}×${e.h}px, zoom works</li>`:`<li class="x">✗ ${e.w}×${e.h}px, under 1000px</li>`);
@@ -1166,7 +1281,7 @@ function renderSite(){const MQ=['Listing health score','Missed keywords','Compet
  $('#pubplans').innerHTML=planCards('pub');
 }
 function showPub(id){['site','auth','onb'].forEach(x=>$('#'+x).classList.toggle('on',x===id));$('#app').classList.toggle('on',!id)}
-const APPV=['products','overview','analyzer','keywords','competitors','blueprint','preview','images','tracker','plan','setup','account'];
+const APPV=['products','overview','analyzer','keywords','competitors','blueprint','preview','images','aplus','tracker','plan','setup','account'];
 function route(){if(takeClipHash())return;let h=location.hash.slice(1);const inn=U&&U.loggedIn;
  if(!h)h=inn?'overview':'home';
  if(h==='home'||h==='pricing'){showPub('site');renderSite();window.scrollTo(0,0);if(h==='pricing')$('#pr').scrollIntoView();return}
@@ -1178,7 +1293,7 @@ function route(){if(takeClipHash())return;let h=location.hash.slice(1);const inn
  {const pc=store.get('as-clip-pending');if(pc){try{localStorage.removeItem('as-clip-pending')}catch(x){}setTimeout(()=>handleClip(pc),0)}}
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
  document.querySelectorAll('#nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+v;a.classList.toggle('on',on);if(on&&innerWidth<900)a.scrollIntoView({inline:'center',block:'nearest'})});
- if(v==='preview')renderPreview();if(v==='tracker')requestAnimationFrame(drawChart);if(v==='products')renderProducts();if(v==='account')renderAccount();if(v==='setup'||v==='blueprint')renderApi();window.scrollTo(0,0)}
+ if(v==='preview')renderPreview();if(v==='aplus')renderAplus();if(v==='tracker')requestAnimationFrame(drawChart);if(v==='products')renderProducts();if(v==='account')renderAccount();if(v==='setup'||v==='blueprint')renderApi();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 function chrome(){const p=plan();document.body.dataset.plan=p;renderKw();if(!U)return;
  $('#planb').textContent=PLANS[p].n+' plan';$('#upg').hidden=p!=='free';$('#av').textContent=(U.name||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()}
