@@ -388,10 +388,10 @@ h2 .tag{vertical-align:middle;margin-left:6px}
     <p class="sm mut">A one-tap bookmark. On an Amazon product page it sends the title, bullets, images, price, rating, reviews, details and A+ status here. On an Amazon search page it adds the top competitors and your organic position. It only reads the page you're looking at.</p>
     <p style="margin-bottom:6px"><b>On a computer:</b> drag this button to your bookmarks bar.</p><p><a class="btn pri" id="cliplink" href="#">ListGlow Clipper</a></p>
     <p style="margin-bottom:6px"><b>On a phone:</b></p><ol class="sm" style="padding-left:20px;margin-top:0"><li><button class="cp" id="clipcopy" type="button">Copy the Clipper code</button></li><li>Bookmark any page in Chrome or Safari, then edit that bookmark: name it <b>ListGlow</b> and replace its address with the copied code.</li><li>On an Amazon page in your browser (not the Amazon app), type <b>ListGlow</b> in the address bar and tap the bookmark (Chrome), or open Bookmarks and tap it (Safari).</li></ol></div>
-  <form class="card" id="apiform" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Paid live data (optional)</h3><span class="tag gr" id="apistat">Not connected</span></div>
-    <p class="sm mut">Your ListGlow API server (the Cloudflare Worker) fetches real Amazon data from DataForSEO. Paste its URL and access key. They're saved in this browser only.</p>
+  <details class="card" id="apidet" style="margin-bottom:16px"><summary style="cursor:pointer;list-style:none"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Paid live data (optional, not needed for the Clipper)</h3><span class="tag gr" id="apistat">Not connected</span></div></summary><form id="apiform" style="margin-top:12px">
+    <p class="sm mut">Only for the paid DataForSEO setup in SETUP.md. Paste your Cloudflare Worker address here, not an Amazon link. To analyze a product for free, paste its Amazon link in <a href="#analyzer">ASIN Analyzer</a>.</p>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))"><label>API server URL<input id="apiurl" placeholder="https://listglow-api.yourname.workers.dev" autocomplete="off" spellcheck="false"></label><label>Access key<input id="apikey" type="password" autocomplete="off" spellcheck="false"></label></div>
-    <p class="err" id="apierr" style="margin-top:8px"></p><div class="row"><button class="pri">Save and test</button><button type="button" id="apiclear">Disconnect</button></div></form>
+    <p class="err" id="apierr" style="margin-top:8px"></p><div class="row"><button class="pri">Save and test</button><button type="button" id="apiclear">Disconnect</button></div></form></details>
   <div class="grid g2">
     <div class="card"><h3>Works free, without keys</h3><ul><li>ASIN validation, listing audit and health score</li><li>Blueprint editor, before/after previews, copy & export</li><li>Image audit, variant briefs and the A/B result checker</li><li>Manual rank tracking (SQLite)</li></ul></div>
     <div class="card"><h3>Needs paid services</h3><ul><li><b>Product data</b>: DataForSEO via your ListGlow API worker (pay as you go)</li><li><b>Search volume, live ranks</b>: DataForSEO Amazon Labs</li><li><b>AI copy</b>: an LLM API key (otherwise template-based drafts)</li><li><b>Listing images</b>: SP-API Catalog Items</li><li><b>A/B tests</b>: Manage Your Experiments (free, but needs Brand Registry and enough traffic). Results entered or imported.</li></ul><p class="sm mut">Keys live in the server's <code>.env</code>, never in the browser.</p></div>
@@ -474,8 +474,9 @@ let INS=DEMO_INS;
 
 /* ---------- live data (DataForSEO via ListGlow API worker) ---------- */
 const API_DEFAULT={url:'',key:''};
-const apiCfg=()=>{const c=store.get('as-api')||API_DEFAULT;return c&&c.url?c:null};
-async function api(path,opts={}){const c=apiCfg();if(!c)throw new Error('Live data isn\'t connected. Add your API server in Setup.');
+const apiCfg=()=>{const c=store.get('as-api')||API_DEFAULT;return c&&c.url&&!/amazon\.|amzn\./i.test(c.url)&&(c===API_DEFAULT||store.get('as-api-health'))?c:null};
+{const c0=store.get('as-api');if(c0&&/amazon\.|amzn\./i.test(c0.url||'')){try{localStorage.removeItem('as-api');localStorage.removeItem('as-api-health')}catch(e){}}}
+async function api(path,opts={},cfg){const c=cfg||apiCfg();if(!c)throw new Error('Live data isn\'t connected. Add your API server in Setup.');
  let r;try{r=await fetch(c.url.replace(/\/+$/,'')+path,{...opts,headers:{'x-listglow-key':c.key||'',...(opts.body?{'Content-Type':'application/json'}:{})}})}catch(e){throw new Error('Couldn\'t reach your API server. Check the URL in Setup.')}
  const d=await r.json().catch(()=>({}));if(!r.ok||d.error)throw new Error(d.error||('API error '+r.status));return d}
 let LIVE=null;
@@ -785,11 +786,12 @@ $('#cliplink').setAttribute('href',BOOKMARKLET);
 $('#cliplink').addEventListener('click',e=>{e.preventDefault();toast('Drag this button to your bookmarks bar, then use it on Amazon')});
 $('#clipcopy').addEventListener('click',()=>copy(BOOKMARKLET));
 /* ---------- setup: API connection ---------- */
-function renderApi(){const c=apiCfg(),h=store.get('as-api-health');$('#apiurl').value=c?c.url:'';$('#apikey').value=c?c.key||'':'';
+function renderApi(){const c=apiCfg(),h=store.get('as-api-health');if(document.activeElement!==$('#apiurl'))$('#apiurl').value=c?c.url:'';if(document.activeElement!==$('#apikey'))$('#apikey').value=c?c.key||'':'';$('#apidet').open=!!c||$('#apidet').open;
  $('#apistat').textContent=c?(h?`Connected${h.ai?' · AI rewrites on':''}`:'Saved, not tested'):'Not connected';$('#apistat').className='tag '+(c&&h?'':'gr');$('#aiRw').hidden=!(LIVE&&h&&h.ai)}
-$('#apiform').addEventListener('submit',async e=>{e.preventDefault();const url=$('#apiurl').value.trim(),key=$('#apikey').value.trim();$('#apierr').textContent='';
- if(!/^https:\/\/[^\s]+$/.test(url)){$('#apierr').textContent='Enter the full https:// address of your worker.';return}
- store.set('as-api',{url,key});try{const h=await api('/health');if(!h.dataforseo)throw new Error('Connected, but the DataForSEO login isn\'t set on the server yet.');store.set('as-api-health',h);toast('Live data connected')}catch(x){store.set('as-api-health',null);$('#apierr').textContent=x.message}renderApi()});
+$('#apiform').addEventListener('submit',async e=>{e.preventDefault();const url=$('#apiurl').value.trim(),key=$('#apikey').value.trim();$('#apierr').innerHTML='';
+ if(/amazon\.|amzn\.|a\.co\//i.test(url)){$('#apiurl').value='';$('#apierr').innerHTML='That\'s an Amazon product link. This box is only for the optional paid server. <a href="#analyzer">Paste the link in ASIN Analyzer instead</a>.';return}
+ if(!/^https:\/\/[^\s]+$/.test(url)){$('#apierr').textContent='Enter the full https:// address of your Cloudflare Worker, e.g. https://listglow-api.yourname.workers.dev';return}
+ try{const h=await api('/health',{},{url,key});if(!h.dataforseo)throw new Error('Connected, but the DataForSEO login isn\'t set on the server yet.');store.set('as-api',{url,key});store.set('as-api-health',h);toast('Live data connected')}catch(x){try{localStorage.removeItem('as-api');localStorage.removeItem('as-api-health')}catch(y){}$('#apierr').textContent=x.message+' Nothing was saved.'}renderApi()});
 $('#apiclear').addEventListener('click',()=>{try{localStorage.removeItem('as-api');localStorage.removeItem('as-api-health')}catch(x){}applyDemo();renderAll();renderApi();toast('Disconnected. Showing sample data.')});
 /* ---------- image studio ---------- */
 let CURIMG=[
