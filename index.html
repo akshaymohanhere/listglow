@@ -282,27 +282,46 @@ a.btn.pri{background:var(--co);color:#fff;border-color:var(--co);box-shadow:0 6p
 
 <!-- PREVIEW -->
 <style>
-.pv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.pv.one{grid-template-columns:minmax(0,1fr)}
 .pane{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;color:#0f1111}
 .pane .hd{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 14px;background:var(--card);color:var(--ink);border-bottom:1px solid var(--line);font-weight:600;font-size:14px}
 .pdp{padding:16px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4}
 .pdp .bc{font-size:12px;color:#565959;margin-bottom:10px}
-.pdp .top{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px}
-.pdp .thumbs{display:flex;flex-direction:column;gap:6px}.pdp .thumbs svg{width:52px;height:52px;border:1px solid #d5d9d9;border-radius:4px}
-.pdp .mainimg svg{width:100%;aspect-ratio:1;border:1px solid #eee}
-.pdp h4{font-size:17px;font-weight:400;line-height:1.3;margin:12px 0 4px;outline:none}
+.pdp .lay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.pv:not(.one) .pdp .lay,.mob .pdp .lay{grid-template-columns:minmax(0,1fr)}
+.gal{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px}.gthumbs{display:flex;flex-direction:column;gap:6px}
+.gth{padding:0;width:48px;height:48px;min-height:0;border:1px solid #d5d9d9;border-radius:6px;overflow:hidden;background:#fff;display:block}.gth.on{border:2px solid #007185;box-shadow:0 0 0 2px #c8f3fa}
+.gth img,.gth canvas{width:100%;height:100%;object-fit:contain;display:block}
+.gmain{aspect-ratio:1;border-radius:6px;overflow:hidden;background:#fff;display:grid;place-items:center}.gmain img,.gmain canvas{width:100%;height:100%;object-fit:contain;display:block}
+.gnote{font-size:12px;color:#565959;text-align:center;margin-top:4px}
+.mob .gal{grid-template-columns:1fr}.mob .gthumbs{flex-direction:row;order:2;overflow-x:auto}
+.pdp h4{font-size:19px;font-weight:400;line-height:1.3;margin:0 0 4px;outline:none;color:#0f1111}
 .pdp .st{color:#007185;font-size:13px}.pdp .star{color:#de7921;letter-spacing:1px}
-.pdp .pr{font-size:26px;margin:8px 0}.pdp .pr sup{font-size:13px}
-.pdp ul{padding-left:18px;margin:6px 0}.pdp li{margin-bottom:5px}
+.pdp .pr{font-size:28px;margin:8px 0}.pdp .pr sup{font-size:13px}
+.pdp ul{padding-left:18px;margin:6px 0}.pdp li{margin-bottom:6px}
 .pdp [contenteditable]{border-radius:3px}.pdp [contenteditable]:hover{background:#fff8e6}
-.aplus{margin-top:12px;border-radius:6px;padding:16px;background:#232f3e;color:#fff}
-.mob .pdp{max-width:360px;margin:0 auto;font-size:13px}.mob .top{grid-template-columns:1fr}.mob .thumbs{flex-direction:row;order:2}.mob .thumbs svg{width:40px;height:40px}
+.pdp h5{font-size:20px;font-weight:700;margin:22px 0 10px;padding-top:14px;border-top:1px solid #e7e7e7;color:#0f1111}
+.srch{background:#f7f8f8;border-radius:8px;padding:10px;margin-bottom:14px}.srch .sl{font-size:12px;color:#565959;margin-bottom:6px;font-weight:700}
+.scard{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;background:#fff;border-radius:6px;padding:8px}.scard .sim{width:96px;height:96px}.scard .sim img,.scard .sim canvas{width:96px;height:96px;object-fit:contain;display:block}
+.scard .stt{font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.scard .spr{font-size:18px;margin-top:2px}
+.apv canvas{width:100%;height:auto;display:block;max-width:970px;margin:0 auto}.apv canvas[data-ap^=logo]{max-width:600px}.apv canvas[data-ap^=specs]{max-width:300px}.ap3 canvas{max-width:300px}.apv .mod{margin-bottom:18px}.apv h6{font-size:16px;font-weight:700;margin:10px 0 4px}.apv p{margin:0;color:#333}
+.ap3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.mob .ap3{grid-template-columns:1fr}
+.apov{position:relative}.apov .tx{position:absolute;left:4%;top:50%;transform:translateY(-50%);width:52%;color:#fff}.apov .tx h6{color:#fff;margin:0 0 4px;font-size:clamp(13px,2.2vw,20px)}.apov .tx p{color:#e6e6e6;font-size:clamp(11px,1.5vw,14px)}
+.aphl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:center}.aphl ul{margin:6px 0 0}
+.mob .aphl{grid-template-columns:1fr}
+.bsv{position:relative;border-radius:8px;overflow:hidden;background:#111}
+.bsv>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bsrow{position:relative;display:flex;gap:12px;overflow-x:auto;padding:14px;scroll-snap-type:x mandatory}
+.bscard{flex:none;width:220px;scroll-snap-align:start;background:#fff;border-radius:8px;padding:10px;font-size:13px}.bscard canvas{width:100%;height:auto;display:block;border-radius:4px}.bscard h6{font-size:14px;margin:8px 0 4px}.bscard p{margin:0;color:#333}
+.bsfirst{flex:none;width:300px;scroll-snap-align:start;color:#fff;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;min-height:260px}.bsfirst h6{color:#fff;font-size:18px;margin:0 0 6px}.bsfirst p{color:#e6e6e6;margin:0}
+.mob .pdp{max-width:390px;margin:0 auto;font-size:13px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.seg button{border:0;border-radius:0}.seg button.on{background:var(--ink);color:var(--bg)}
 @media(max-width:760px){.pv{grid-template-columns:1fr}}
 </style>
 <section class="view" id="v-preview">
   <h1>Listing Preview Studio</h1>
-  <div class="row" style="margin-bottom:14px"><div class="seg"><button id="bDesk" class="on">Desktop</button><button id="bMob">Mobile</button></div><span class="mut sm">Click the optimized title or bullets to edit them live.</span></div>
+  <p class="mut" style="max-width:72ch;margin-top:-4px">See exactly how your listing will look on Amazon with everything ListGlow suggests: new images, title, bullets, Brand Story and A+ Content. Edit the optimized title or bullets right on the page.</p>
+  <div class="row" style="margin-bottom:14px"><div class="seg"><button id="bDesk" class="on" type="button">Desktop</button><button id="bMob" type="button">Mobile</button></div><div class="seg"><button id="bBoth" class="on" type="button">Before vs after</button><button id="bOpt" type="button">Optimized only</button></div></div>
   <div class="pv" id="pv"></div>
 </section>
 
@@ -836,9 +855,7 @@ async function renderCompliance(){const box=$('#compl');if(!box)return;const S=s
  const low=es.map((e,i)=>e&&e.w&&Math.max(e.w,e.h)<1000?i+1:0).filter(Boolean);ck(low.length?0:1,low.length?`Image${low.length>1?'s':''} ${low.join(', ')} under 1000px, so zoom won't work`:'All images are 1000px or larger');
  ck(listing.length>=6?1:0,`${listing.length} image${listing.length===1?'':'s'}. Amazon recommends at least 6 plus a video`);
  // plan: replace failing/missing slots
- const needMain=!m||(m.an&&(m.an.white<.97||m.an.fill<85))||(m&&Math.max(m.w,m.h)<1000);SETPLAN=[];
- SLOTDEF.forEach((def,i)=>{const e=es[i];const fail=i===0?needMain:(!e||Math.max(e.w,e.h)<1000);if(i>=7)return;
-  if(fail){const v=bestFor(def);SETPLAN.push({def,i,v,why:!e?'missing':i===0?'fixes main image':'under 1000px'})}else SETPLAN.push({def,i,keep:true,u:listing[i].u})});
+ const bp=buildPlan(es,listing),needMain=bp.needMain;SETPLAN=bp.plan;
  const gen=SETPLAN.filter(p=>!p.keep&&p.v),skip=SETPLAN.filter(p=>!p.keep&&!p.v);
  box.innerHTML=`<div class="row" style="justify-content:space-between"><h3 style="margin:0">Amazon image compliance</h3><span class="tag ${L.some(x=>x[0]===0)?'bad':''}">${L.filter(x=>x[0]===0).length} issue${L.filter(x=>x[0]===0).length===1?'':'s'}</span></div>
  <ul class="compl">${L.map(x=>`<li><span class="${x[0]===1?'y':x[0]===0?'x':'u'}">${x[0]===1?'✓':x[0]===0?'✗':'•'}</span><span>${esc(x[1])}</span></li>`).join('')}</ul>
@@ -1023,21 +1040,60 @@ const SLOTS=[['Main image','#fff',''],['Benefits','#eef6f6','Benefits'],['Lifest
 
 /* ---------- preview ---------- */
 let mob=false;
-function pdp(l,isOpt){const m=MK[st.mk];const pt=LIVE?INS.priceText:m.c+m.p;const mm=pt.match(/^(\D*)(\d[\d,]*)\.(\d+)$/)||[0,'',pt,''];const n=isOpt?7:4;
- const imgs=LIVE?LIVE.product.images:null;
- const th=LIVE?imgs.slice(0,7).map(pimg).join('')+(isOpt?PURPOSE.slice(imgs.length).map(P=>tile(P[2])).join(''):''):SLOTS.slice(0,n).map(s=>press(s[1],isOpt?s[2]:'')).join('');
- const ce=isOpt?' contenteditable="true" spellcheck="false"':'';
- return `<div class="pdp"><div class="bc">${m.d} › ${INS.cat}</div><div class="top"><div class="thumbs">${th}</div><div class="mainimg">${prodArt()}</div></div>
- <h4 data-f="title"${ce}>${esc(l.title)}</h4><div class="st">Visit the ${esc(INS.brand)} Store</div><div><span class="star">${'★'.repeat(Math.round(CUR.rating||0))}${'☆'.repeat(5-Math.round(CUR.rating||0))}</span> <span class="st">${CUR.reviews.toLocaleString()} ratings</span></div>
- <div class="pr"><sup>${esc(mm[1])}</sup>${esc(mm[2])}<sup>${esc(mm[3])}</sup></div><b>About this item</b><ul>${l.bullets.map((b,i)=>!b&&!isOpt?'':`<li data-f="b${i}"${ce}>${esc(b)}</li>`).join('')}</ul>
- <b>Product description</b><p style="white-space:pre-line">${esc(l.desc)}</p>${isOpt?'<div class="aplus"><b>A+ Content (concept)</b><br>Hero banner · comparison chart · feature module · brand story</div>':'<p style="color:#565959;font-size:12px">No A+ Content</p>'}</div>`}
-function renderPreview(){$('#pv').className='pv'+(mob?' mob':'');
- $('#pv').innerHTML=`<div class="pane"><div class="hd"><span>Current listing</span><span class="tag bad">${score(CUR).all}/100</span></div>${pdp(CUR,false)}</div><div class="pane"><div class="hd"><span>Optimized: draft, not published</span><span class="row" style="gap:6px"><span class="tag">${score(opt).all}/100</span><button class="cp" id="pvCopy">Copy</button></span></div>${pdp(opt,true)}</div>`;
+let pvMode='both';
+function buildPlan(es,listing){const m=es[0];const needMain=!m||(m.an&&(m.an.white<.97||m.an.fill<85))||(m&&Math.max(m.w,m.h)<1000);const plan=[];
+ SLOTDEF.forEach((def,i)=>{if(i>=7)return;const e=es[i];const fail=i===0?needMain:(!e||Math.max(e.w,e.h)<1000);
+  if(fail){const v=bestFor(def);plan.push({def,i,v,why:!e?'missing':i===0?'fixes main image':'under 1000px'})}else plan.push({def,i,keep:true,u:listing[i].u})});return{plan,needMain}}
+async function prepDesign(){labLoad();labC=labContent();const S=srcList();labE=await loadImg(S[labSrc]?S[labSrc].u:'');try{await document.fonts.ready}catch(e){}
+ try{renderBuilder()}catch(e){BUILT=buildListing(deriveFacts())}
+ apLogo=LAB.logo?await new Promise(r=>{const i=new Image();i.onload=()=>r({img:i,w:i.naturalWidth,h:i.naturalHeight});i.onerror=()=>r(null);i.src=LAB.logo}):null;
+ const listing=S.filter(s=>s.kind==='listing');const es=await Promise.all(listing.map(s=>loadImg(s.u)));const{plan}=buildPlan(es,listing);
+ for(const p of plan)if(p.v&&p.v.eU&&!p.v.e)p.v.e=await loadImg(p.v.eU);return{plan,listing}}
+function galHTML(id,items){return `<div class="gal" id="${id}-gal"><div class="gthumbs">${items.map((it,i)=>`<button class="gth ${i?'':'on'}" data-gi="${i}" type="button" aria-label="Image ${i+1}">${it.kind==='img'?`<img src="${esc(it.u)}" referrerpolicy="no-referrer" alt="">`:`<canvas></canvas>`}</button>`).join('')}</div><div><div class="gmain" id="${id}-main"></div><div class="gnote">${items.length} image${items.length===1?'':'s'}${id==='opt'?' · click to view':''}</div></div></div>`}
+function showMain(id,items,i){const box=$(`#${id}-main`);if(!box||!items[i])return;const it=items[i];if(it.kind==='img'){box.innerHTML=`<img src="${esc(it.u)}" referrerpolicy="no-referrer" alt="">`}else{box.innerHTML='<canvas></canvas>';drawV(box.querySelector('canvas'),it.v,720)}
+ document.querySelectorAll(`#${id}-gal .gth`).forEach((b,k)=>b.classList.toggle('on',k===i))}
+function apTxt(as,id,k){const a=as.find(x=>x.id===id);return a&&a.text[k]?a.text[k][1]:''}
+function aplusHTML(as){const three=as.find(a=>a.id==='three'),hl=as.find(a=>a.id==='specs');
+ return `<div class="apv"><div class="mod"><canvas data-ap="logo-0"></canvas></div>
+ <div class="mod"><canvas data-ap="header-0"></canvas><h6>${esc(apTxt(as,'header',0))}</h6><p>${esc(apTxt(as,'header',1))}</p></div>
+ <div class="mod ap3">${[0,1,2].map(i=>`<div><canvas data-ap="three-${i}"></canvas><h6>${esc(three.text[i*3]?three.text[i*3][1]:'')}</h6><p>${esc(three.text[i*3+1]?three.text[i*3+1][1]:'')}</p></div>`).join('')}</div>
+ <div class="mod apov"><canvas data-ap="overlay-0"></canvas><div class="tx"><h6>${esc(apTxt(as,'overlay',0))}</h6><p>${esc(apTxt(as,'overlay',1))}</p></div></div>
+ <div class="mod aphl"><canvas data-ap="specs-0"></canvas><div><h6>${esc(hl.text[0][1])}</h6><ul>${hl.text.slice(1).filter(t=>/^Highlight/.test(t[0])).map(t=>`<li>${esc(t[1])}</li>`).join('')}</ul></div></div></div>`}
+function bsHTML(as){const qa=as.find(a=>a.id==='bsqa');return `<div class="bsv"><canvas data-ap="bsbg-${mob?1:0}"></canvas><div class="bsrow">
+ <div class="bsfirst"><h6>${esc(apTxt(as,'bsbg',0))}</h6><p>${esc(apTxt(as,'bsbg',1))}</p></div>
+ <div class="bscard"><canvas data-ap="bslogo-0"></canvas><p style="margin-top:8px">${esc(apTxt(as,'bslogo',0))}</p></div>
+ <div class="bscard"><canvas data-ap="bsf1-0"></canvas><h6>${esc(apTxt(as,'bsf1',0))}</h6><p>${esc(apTxt(as,'bsf1',1))}</p></div>
+ <div class="bscard"><canvas data-ap="bsf2-0"></canvas><h6>${esc(apTxt(as,'bsf2',0))}</h6><p>${esc(apTxt(as,'bsf2',1))}</p></div>
+ <div class="bscard"><h6>${esc(apTxt(as,'bsasin',0))}</h6><canvas data-ap="bsasin-0" style="width:60%;margin:0 auto"></canvas><p class="st" style="text-align:center;margin-top:6px">${esc(INS.name)}</p></div>
+ ${qa&&qa.text.length&&/^Question/.test(qa.text[0][0])?`<div class="bscard"><h6>Questions</h6>${qa.text.map(t=>{const m=t[1].match(/^(.*?\?)\s*(.*)$/);return m?`<p style="margin-bottom:8px"><b>${esc(m[1])}</b><br>${esc(m[2])}</p>`:''}).join('')}</div>`:''}</div></div>`}
+function paneHTML(id,l,items,isOpt,as){const m=MK[st.mk];const pt=LIVE?INS.priceText:m.c+m.p;const mm=pt.match(/^(\D*)(\d[\d,]*)\.(\d+)$/)||[0,'',pt,''];
+ const ce=isOpt?' contenteditable="true" spellcheck="false"':'';const r=Math.round(CUR.rating||0),stars=`${'★'.repeat(r)}${'☆'.repeat(5-r)}`;const p=curP();
+ const bullets=`<b>About this item</b><ul>${l.bullets.map((b,i)=>!b?'':`<li data-f="b${i}"${ce}>${esc(b)}</li>`).join('')||'<li style="color:#565959">No bullet points</li>'}</ul>`;
+ const aplus=isOpt?`<h5>Product description</h5>${aplusHTML(as)}`:`<h5>Product description</h5>${p.aplus?'<p style="color:#565959">This listing has A+ Content (not captured by the Clipper).</p>':''}<p style="white-space:pre-line">${esc(l.desc||'No description')}</p>`;
+ const brand=isOpt?`<h5>From the brand</h5>${bsHTML(as)}`:'';
+ return `<div class="pane"><div class="hd"><span>${isOpt?'Optimized (draft, not published)':'Current listing'}</span><span class="row" style="gap:6px"><span class="tag ${isOpt?'':'bad'}">${score(isOpt?opt:CUR).all}/100</span>${isOpt?'<button class="cp" id="pvCopy" type="button">Copy listing</button>':''}</span></div><div class="pdp">
+ <div class="srch"><div class="sl">In search results</div><div class="scard"><div class="sim" id="${id}-sim"></div><div><div class="stt">${esc(l.title)}</div><div><span class="star">${stars}</span> <span class="st">${(CUR.reviews||0).toLocaleString()}</span></div><div class="spr"><sup style="font-size:11px">${esc(mm[1])}</sup>${esc(mm[2])}<sup style="font-size:11px">${esc(mm[3])}</sup></div></div></div></div>
+ <div class="bc">${m.d} › ${INS.cat}</div>
+ <div class="lay"><div>${galHTML(id,items)}</div><div><h4 data-f="title"${ce}>${esc(l.title)}</h4><div class="st">Visit the ${esc(INS.brand)} Store</div><div><span class="star">${stars}</span> <span class="st">${(CUR.reviews||0).toLocaleString()} ratings</span></div><div class="pr"><sup>${esc(mm[1])}</sup>${esc(mm[2])}<sup>${esc(mm[3])}</sup></div>${mob?'':bullets}</div></div>
+ ${mob?brand+aplus+`<h5>About this item</h5>`+bullets.replace('<b>About this item</b>',''):brand+aplus}</div></div>`}
+let pvSeq=0;
+async function renderPreview(){const box=$('#pv');const seq=++pvSeq;box.className='pv'+(mob?' mob':'')+(pvMode==='opt'?' one':'');box.innerHTML='<p class="mut">Building your preview…</p>';
+ const{plan,listing}=await prepDesign();if(seq!==pvSeq)return;const as=apAssets();
+ const curItems=(LIVE?LIVE.product.images:listing.map(s=>s.u)).slice(0,9).map(u=>({kind:'img',u}));
+ const optItems=plan.filter(q=>q.keep||q.v).map(q=>q.keep?{kind:'img',u:q.u}:{kind:'v',v:q.v});
+ box.innerHTML=(pvMode==='opt'?'':paneHTML('cur',{title:CUR.title,bullets:CUR.bullets,desc:CUR.desc},curItems,false,as))+paneHTML('opt',opt,optItems,true,as);
+ const sets={cur:curItems,opt:optItems};
+ for(const id of Object.keys(sets)){if(!$(`#${id}-gal`))continue;const its=sets[id];document.querySelectorAll(`#${id}-gal .gth`).forEach((b,i)=>{const c=b.querySelector('canvas');if(c)drawV(c,its[i].v,120);b.addEventListener('click',()=>showMain(id,its,i))});showMain(id,its,0);
+  const sim=$(`#${id}-sim`);if(sim&&its[0]){if(its[0].kind==='img')sim.innerHTML=`<img src="${esc(its[0].u)}" referrerpolicy="no-referrer" alt="">`;else{sim.innerHTML='<canvas></canvas>';drawV(sim.querySelector('canvas'),its[0].v,200)}}}
+ box.querySelectorAll('[data-ap]').forEach(cv=>{const[aid,k]=cv.dataset.ap.split('-');const a=as.find(x=>x.id===aid);if(!a||!a.sizes[+k])return;const[w,h]=a.sizes[+k];cv.width=w;cv.height=h;const x=cv.getContext('2d');x.textBaseline='alphabetic';try{a.draw[+k](x,w,h)}catch(err){console.error(err)}});
  $('#pvCopy').addEventListener('click',e=>copy(fullText(),e.target));
- $('#pv').querySelectorAll('[contenteditable]').forEach(el=>el.addEventListener('input',()=>{const k=el.dataset.f,v=el.textContent;if(k==='title')opt.title=v;else opt.bullets[+k.slice(1)]=v;const t=$('#f-'+k);if(t){t.value=v;count(t)}bpScore();save()}));
+ box.querySelectorAll('[contenteditable]').forEach(el=>el.addEventListener('input',()=>{const k=el.dataset.f,v=el.textContent;if(k==='title')opt.title=v;else opt.bullets[+k.slice(1)]=v;const t=$('#f-'+k);if(t){t.value=v;count(t)}bpScore();save();const st2=$('#opt-sim')?.closest('.scard')?.querySelector('.stt');if(k==='title'&&st2)st2.textContent=v}));
 }
-$('#bDesk').addEventListener('click',()=>{mob=false;$('#bDesk').classList.add('on');$('#bMob').classList.remove('on');renderPreview()});
-$('#bMob').addEventListener('click',()=>{mob=true;$('#bMob').classList.add('on');$('#bDesk').classList.remove('on');renderPreview()});
+const segOn=(a,b)=>{$(a).classList.add('on');$(b).classList.remove('on')};
+$('#bDesk').addEventListener('click',()=>{mob=false;segOn('#bDesk','#bMob');renderPreview()});
+$('#bMob').addEventListener('click',()=>{mob=true;segOn('#bMob','#bDesk');renderPreview()});
+$('#bBoth').addEventListener('click',()=>{pvMode='both';segOn('#bBoth','#bOpt');renderPreview()});
+$('#bOpt').addEventListener('click',()=>{pvMode='opt';segOn('#bOpt','#bBoth');renderPreview()});
 
 /* ---------- setup: clipper ---------- */
 $('#cliplink').setAttribute('href',BOOKMARKLET);
