@@ -6,8 +6,9 @@ Amazon listing audit and organic growth tool for US, UK and Canada sellers. Past
 
 - `index.html`: the whole website and app in one file, published with GitHub Pages.
 - `worker/worker.js`: a Cloudflare Worker that fetches real Amazon data from DataForSEO and, optionally, writes AI listing drafts.
-- Without the worker connected, the app shows a sample product. With it connected, every screen uses the real ASIN's data.
-- **To connect real data, follow [SETUP.md](SETUP.md).**
+- **Free:** paste an Amazon link, then use the ListGlow Clipper bookmark on the Amazon page to bring in the real listing and competitors. See [SETUP.md](SETUP.md).
+- **Paid (optional):** connect the worker for automatic data, search volumes and ranks.
+- With neither, the app shows a sample product.
 - Accounts and plans are still stored in each visitor's browser. No payments are taken and nothing is published to Amazon.
 
 ## Run it
