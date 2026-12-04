@@ -106,6 +106,10 @@ a.btn.pri{background:var(--co);color:#fff;border-color:var(--co);box-shadow:0 6p
 .foot{padding:28px max(5vw,16px);font-size:14px;color:var(--mut);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 @media(max-width:860px){.hero2 .in{grid-template-columns:1fr}#site .top nav .hm{display:none}.sticker{width:86px;height:86px;font-size:11px}.sticker b{font-size:21px}}
 @media(max-width:900px){#app.on{display:block}}
+.vcard{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:22px;align-items:start}.vwrap canvas{width:100%;height:auto;border-radius:12px;background:#000;display:block;aspect-ratio:16/9}
+.gth.vth{position:relative}.gth.vth span{position:absolute;left:3px;right:3px;bottom:3px;font:700 9px/1.4 "DM Sans",sans-serif;color:#fff;background:rgba(0,0,0,.6);border-radius:3px;text-align:center}.gmain .gvid{width:100%;height:auto;aspect-ratio:16/9;background:#000;border-radius:8px;display:block}.gvbar{gap:10px;margin-top:6px;align-items:center}
+.vstory{margin:0;padding-left:20px;font-size:14px;line-height:1.7}.vstory li span{display:inline-block;min-width:34px}
+@media(max-width:900px){.vcard{grid-template-columns:1fr}}
 </style>
 <div class="pub" id="site">
   <header class="top"><div class="brand" style="padding:0"><span class="wm">List<span>Glow</span></span></div>
@@ -267,6 +271,7 @@ a.btn.pri{background:var(--co);color:#fff;border-color:var(--co);box-shadow:0 6p
   .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}.fl{font-size:14px;font-weight:600}.fl input,.fl textarea{margin-top:6px;font-weight:400}.fl .tag{font-size:11px;padding:1px 7px}</style>
   <div class="card" id="chg" style="margin-bottom:16px"></div>
   <div class="card" id="factsCard" style="margin-bottom:16px"></div>
+  <div class="card" id="policy" style="margin-bottom:16px"></div>
   <h2 style="margin-top:24px">Your complete listing</h2>
   <div class="row" style="margin-bottom:14px"><span class="tag">Draft, not published</span><span class="mut sm" id="bscore"></span><button class="cp" id="copyAll">Copy entire listing</button><button class="cp" id="resetBp">Reset draft</button><button class="cp pri" id="aiRw" hidden>Rewrite with AI</button></div>
   <div class="grid g2">
@@ -371,6 +376,9 @@ h2 .tag{vertical-align:middle;margin-left:6px}
   <div class="card" id="compl" style="margin:18px 0 6px"></div>
   <div class="slotbar" id="slotbar"></div>
   <div id="slotview"></div>
+  <h2 style="margin-top:32px">Product video <span class="tag">Made from your photo</span></h2>
+  <p class="sm mut" style="max-width:70ch;margin-top:-4px">An animated video built from your product photo and listing: benefits, size, in-use scenes and what's in the box. Watch it here, then save it as an MP4 for Amazon.</p>
+  <div class="card vcard" id="vidcard"></div>
   <h2 style="margin-top:32px">Live A/B test</h2>
   <div class="grid g2">
     <div data-pro><div class="card" id="abcard"></div></div>
@@ -775,16 +783,18 @@ function buildListing(F){const p=curP(),v=k=>(F[k]&&F[k].v||'').trim(),list=k=>v
  const pool=[()=>usesS];const poolUsed=new Set();
  const extend=(body,minLen)=>{for(let i=0;i<pool.length&&body.length<minLen;i++){if(poolUsed.has(i))continue;const x=pool[i]();if(!x||body.toLowerCase().includes(x.toLowerCase().slice(0,18)))continue;poolUsed.add(i);body+=' '+endDot(x)}return body};
  const mk=(lead,parts,minLen=150)=>{let body=parts.map(endDot).filter(Boolean).join(' ');if(body.length<minLen){const b=benefitFor(body+' '+lead);if(b)body+=' '+endDot(b)}body=extend(body,minLen);
-  let s=`${lead.toUpperCase()} – ${body}`;if(s.length>250){const cut=s.slice(0,250);s=cut.slice(0,Math.max(cut.lastIndexOf('. ')+1,cut.lastIndexOf(' '))).trim();if(!/[.!?]$/.test(s))s+='.'}return s};
+  const L2=cap(lead.trim());const keepCap=new Set(wds(brand+' '+(p.title||'')).filter(Boolean));const frag=body.split(/(?<=[.!?])\s+/).map(x=>x.trim().replace(/[.!?]+$/,'')).filter(Boolean).map((x,i)=>{const w0=x.split(' ')[0];return capsAcr(w0)||/[A-Z].*[A-Z]/.test(w0)||(keepCap.has(w0.toLowerCase())&&/^[A-Z]/.test(w0)&&(p.title||'').includes(w0))?x:x.charAt(0).toLowerCase()+x.slice(1)});
+  return fixBullet(`${L2}: ${frag.join('; ')}`)};
+ const factFill=lead=>{const l=lead.trim().replace(/[.!]$/,''),ll=l.split(' ').map(w=>capsAcr(w)?w:w.toLowerCase()).join(' '),pr=product.toLowerCase();if(/clean|wash|care/i.test(l)&&care)return care;if(/^(makes|keeps|holds|fits|brews|helps|lets|works|stays|folds|charges|protects|cleans|stores)\b/i.test(l))return `A ${pr} that ${ll}`;if(/^(easy|simple|quick|light|lightweight|compact|portable|durable|sturdy|strong|safe|soft|large|small|quiet|reusable|adjustable|washable|leak)/i.test(l))return `A ${pr} that is ${ll}`;if(/steel|glass|plastic|wood|bamboo|cotton|silicone|aluminum|aluminium|ceramic|leather|copper|iron|nylon|polyester/i.test(l))return `Made from ${ll}${material&&!ll.includes(material.toLowerCase())?`, with ${material.toLowerCase()} parts`:''}`;return `A ${pr} with ${ll}`};
  const bullets=[];const featSrc=srcB.length?srcB:feats.map(x=>({lead:x,detail:''}));
- featSrc.slice(0,3).forEach((b,i)=>{const own=b.detail&&b.detail!==b.lead?cap(b.detail):'';bullets.push(mk(b.lead,[own||benefitFor(b.lead)||`${tc(b.lead)} you'll notice every day`]))});
+ featSrc.slice(0,3).forEach((b,i)=>{const own=b.detail&&b.detail!==b.lead?cap(b.detail):'';bullets.push(mk(b.lead,[own||benefitFor(b.lead)||factFill(b.lead)]))});
  const txtAll=bullets.join(' ').toLowerCase();
  if(material&&!txtAll.includes(material.toLowerCase().split(' ').pop()))bullets.push(mk(`${material.split(/\s+/).slice(-2).join(' ')} build`,[`Made from ${material.toLowerCase()} for dependable everyday use`,care?`${care}`:'']));
  if(size)bullets.push(mk('Size & capacity',[`${size}${v('dims')?`, measuring ${v('dims')}`:''}${v('weight')?`, weighing ${v('weight')}`:''}`,uses.length?`Sized for ${joinList(uses.slice(0,3))}`:'']));
- bullets.push(mk('What\'s in the box',[v('included')||`${count} x ${product}`,aud?`A practical choice for ${aud.toLowerCase()}${uses.length?` who enjoy ${joinList(uses.slice(0,2))}`:''}`:'',v('warranty')?`Backed by ${v('warranty')}`:'']));
+ bullets.push(mk('What\'s in the box',[v('included')||`${count} x ${product}`,aud?`A practical choice for ${aud.toLowerCase()}${uses.length?` who enjoy ${joinList(uses.slice(0,2))}`:''}`:'']));
  featSrc.slice(3).forEach(b=>{if(bullets.length<5)bullets.push(mk(b.lead,[b.detail&&b.detail!==b.lead?cap(b.detail):benefitFor(b.lead)]))});
- if(bullets.length<5&&care&&!bullets.join(' ').includes(care))bullets.splice(Math.min(3,bullets.length),0,mk('Easy care',[care,'Simple to keep looking its best']));
- while(bullets.length<5&&feats[bullets.length])bullets.splice(bullets.length-1,0,mk(feats[bullets.length],[benefitFor(feats[bullets.length])||`${tc(feats[bullets.length])} for everyday use`]));
+ if(bullets.length<5&&care&&!bullets.join(' ').includes(care))bullets.splice(Math.min(3,bullets.length),0,mk('Easy care',[care,'Simple to keep in good shape']));
+ while(bullets.length<5&&feats[bullets.length])bullets.splice(bullets.length-1,0,mk(feats[bullets.length],[benefitFor(feats[bullets.length])||factFill(feats[bullets.length])]));
  while(bullets.length<5)bullets.splice(bullets.length-1,0,mk('Everyday use',[`${product} made for daily use at home, at work or on the go`]));
  const B5=bullets.slice(0,5);
  // title: brand + product + size, key features, material, top missing keywords, color, pack
@@ -792,11 +802,13 @@ function buildListing(F){const p=curP(),v=k=>(F[k]&&F[k].v||'').trim(),list=k=>v
  const tSize=(p.title.match(/\b\d+(?:\.\d+)?\s?(?:fl\.?\s?oz|oz|ounces?|ml|liters?|litres?|l|gallons?|qt|inch(?:es)?|in|cm|mm|ft|lbs?|pounds?|kg|g|pack|count|pcs|pieces)\b/i)||[])[0]||size;
  let head=[brand,product].filter(Boolean).join(' ');if(tSize&&!head.toLowerCase().includes(tSize.toLowerCase()))head+=' '+tSize;
  const extras=[];const wc={};const addW=s=>tok(s).forEach(w=>wc[w]=(wc[w]||0)+1);addW(head);
- const tryAdd=s=>{s=clean(s);if(!s)return;const t=tok(s);const have=new Set(tok(head+' '+extras.join(' ')));const fresh=t.filter(w=>!have.has(w));if(!fresh.length||fresh.length<t.length/2)return;if(t.some(w=>(wc[w]||0)>=2))return;const next=`${head}, ${[...extras,s].join(', ')}${color?` – ${color}`:''}`;if(next.length>190)return;extras.push(s);addW(s)};
+ const otherB=(()=>{const bw=brandWords(brand),own=new Set(wds(brand));return new Set([...bw].filter(w=>!own.has(w)))})();
+ const tryAdd=s=>{s=clean(s);if(!s)return;if(wds(s).some(w=>otherB.has(w)))return;const t=tok(s);const have=new Set(tok(head+' '+extras.join(' ')));const fresh=t.filter(w=>!have.has(w));if(!fresh.length||fresh.length<t.length/2)return;if(t.some(w=>(wc[w]||0)>=2))return;const next=`${head}, ${[...extras,s].join(', ')}${color?` – ${color}`:''}`;if(next.length>190)return;extras.push(s);addW(s)};
  feats.slice(0,2).forEach(x=>tryAdd(tc(x)));if(material)tryAdd(tc(material));
- {const have=()=>new Set(tok(head+' '+extras.join(' ')));const ot=wds(p.title).filter(w=>!tok(brand).includes(w));let run=[];const flush=()=>{const ph=run.join(' ');run=[];if(ph&&!/^\d|^(oz|ml|in|cm|inch|inches|ounces?|fl)$/.test(ph))tryAdd(tc(ph))};for(const w of ot){if(w.length>1&&!STOPW.has(w)&&!have().has(w)&&!/^\d/.test(w)&&!/^(oz|ml|fl|ounces?|in|cm)$/.test(w))run.push(w);else flush()}flush()}
+ {const have=()=>new Set(tok(head+' '+extras.join(' ')));const ot=wds(p.title).filter(w=>!tok(brand).includes(w));let run=[],prevW='';const flush=()=>{let ph=run.join(' ');if(run.length===1&&prevW&&!STOPW.has(prevW)&&!/^\d/.test(prevW))ph=prevW+' '+ph;run=[];if(ph&&!/^\d|^(oz|ml|in|cm|inch|inches|ounces?|fl)$/.test(ph))tryAdd(tc(ph))};for(const w of ot){if(w.length>1&&!STOPW.has(w)&&!have().has(w)&&!/^\d/.test(w)&&!/^(oz|ml|fl|ounces?|in|cm)$/.test(w))run.push(w);else{flush();prevW=w}}flush()}
  (LIVE&&LIVE.source==='clip'?KW.filter(k=>k[1]==='Competitor'):KW.filter(k=>k[3]>=60)).slice(0,6).forEach(k=>tryAdd(tc(k[0])));if(count>1)tryAdd(`Pack of ${count}`);
- const title=clean(`${head}${extras.length?', '+extras.join(', '):''}${color&&!head.toLowerCase().includes(color.toLowerCase())?` – ${color}`:''}`);
+const title0=clean(`${head}${extras.length?', '+extras.join(', '):''}${color&&!head.toLowerCase().includes(color.toLowerCase())?` – ${color}`:''}`);
+ const title=fixTitle(title0,brand);
  // description
  const fl=feats.slice(0,4).map(x=>x.split(' ').map(w=>/^[A-Z0-9/-]{2,}$/.test(w)?w:w.toLowerCase()).join(' '));
  const d0=srcB[0]&&srcB[0].detail&&srcB[0].detail!==srcB[0].lead?cap(srcB[0].detail):'';
@@ -814,7 +826,7 @@ function buildListing(F){const p=curP(),v=k=>(F[k]&&F[k].v||'').trim(),list=k=>v
  const pb=B5.map(parseBullet);
  const aplus=[{h:`${[brand,product].filter(Boolean).join(' ')}`,b:endDot(d0||(feats[0]?`${tc(feats[0])}, built for everyday use`:''))},...pb.slice(0,3).map(x=>({h:tc(x.lead.toLowerCase()),b:x.detail})),{h:`About ${brand||'our brand'}`,b:v('about')||null}];
  const faq=[[`What size is it?`,[size,v('dims')].filter(Boolean).join(', ')],['What is it made of?',material],['How much does it weigh?',v('weight')],['What\'s included?',v('included')],['How do I clean it?',care],['Is there a warranty?',v('warranty')]].filter(q=>q[1]);
- return{title,bullets:B5,desc,backend:back.join(' '),specs,aplus,faq}}
+ return{title,bullets:B5,desc:fixDesc(desc),backend:fixBackend(back.join(' '),title,brand),specs,aplus:aplus.map(a=>({h:fixAplusText(a.h),b:a.b?fixAplusText(a.b):a.b})),faq}}
 function changesList(F,L){const p=curP(),out=[],v=k=>(F[k]&&F[k].v||'').trim();const where='Seller Central → Inventory → Manage All Inventory → Edit →';
  const addKw=KW.filter(k=>k[3]>=60&&covers(k[0],L.title)&&!covers(k[0],p.title)).slice(0,3).map(k=>'“'+k[0]+'”');
  if(L.title!==p.title)out.push(['Replace the title',`${p.title.length} → ${L.title.length} characters.${addKw.length?` Adds ${addKw.join(', ')}.`:''}`,`${where} Product details → Item name`]);
@@ -842,10 +854,123 @@ function renderBuilder(){const F=deriveFacts();BUILT=buildListing(F);const ch=ch
  $('#aplus').innerHTML=BUILT.aplus.map((m,i)=>`<div style="margin-bottom:12px"><b>${i===0?'Header banner':i===BUILT.aplus.length-1?'Brand story':'Feature module '+i}: ${esc(m.h)}</b><br>${m.b?`<span class="mut">${esc(m.b)}</span>`:'<span class="tag bad">Add “About your brand” above</span>'}</div>`).join('');
  $('#faq').innerHTML=BUILT.faq.map(q=>`<p><b>${esc(q[0])}</b><br><span class="mut">${esc(q[1])}</span></p>`).join('')||'<p class="mut">Add size, material, weight and what\'s in the box above to generate answers.</p>'}
 
+/* ---------- product video: animated from the real photo + listing text, saved as 1080p H.264 MP4 ---------- */
+const VW=1920,VH=1080,VFPS=30;let vidLen='listing',vidPlay=null,vidT=0,vidBusy=false,vidOut=null;
+const ease=p=>1-Math.pow(1-Math.max(0,Math.min(1,p)),3),clamp01=p=>Math.max(0,Math.min(1,p)),seg=(p,a,b)=>clamp01((p-a)/(b-a));
+function vidPlan(len){const c=labC||labContent(),short=len==='short';
+ const bn=(c.benefits||[]).filter(b=>!/^(size & capacity|what's in the box|everyday use)$/i.test(b.lead)).slice(0,short?3:4);const sc=sceneOrder(c);
+ const S=[{k:'intro',d:short?3.5:5},{k:'hero',d:short?0:6},...bn.map((b,i)=>({k:'benefit',d:short?4.5:7,b,i,n:bn.length})),{k:'size',d:(c.dims||c.specs.length)?(short?4:6.5):0},
+  {k:'scene',d:short?4.5:7,type:sc[0],cap:sceneCaption(c,sc[0],0)},{k:'scene',d:short?0:6.5,type:sc[1],cap:sceneCaption(c,sc[1],1)},{k:'closeup',d:short||!labE?0:5.5},{k:'box',d:short?3.5:5.5},{k:'end',d:short?3.5:5}].filter(s=>s.d>0);
+ const T=short?30:62,f=T/S.reduce((a,s)=>a+s.d,0);let t0=0;S.forEach(s=>{s.d*=f;s.t0=t0;t0+=s.d});return{S,T,c,t:themeList()[0]}}
+const VC=new Map();
+function vCache(key,W,H,draw){const k=key+'|'+W;if(VC.has(k))return VC.get(k);const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.textBaseline='alphabetic';draw(x,W,H);VC.set(k,cv);return cv}
+function prodCanvas(bw,bh,dark){const key=`pc-${Math.round(bw)}-${Math.round(bh)}-${dark?1:0}-${labE?labE.w+'x'+labE.h:0}`;if(VC.has(key))return VC.get(key);const pad=Math.round(Math.max(bw,bh)*.12);const cv=document.createElement('canvas');cv.width=Math.round(bw+pad*2);cv.height=Math.round(bh+pad*2);const x=cv.getContext('2d');
+ if(labE&&!labE.cut&&!dark){x.fillStyle='#fff';rr(x,pad*.4,pad*.4,cv.width-pad*.8,cv.height-pad*.8,pad*.5);x.fill()}
+ prod(x,labE,pad,pad,bw,bh,{cut:1,dark:dark||(labE&&!labE.cut),shadow:1});VC.set(key,cv);return cv}
+function drawPC(x,pc,cx,cy,sc,alpha){x.save();x.globalAlpha=alpha==null?1:alpha;const w=pc.width*sc,h=pc.height*sc;x.drawImage(pc,cx-w/2,cy-h/2,w,h);x.restore()}
+function vText(x,txt,px,X,Y,maxW,lh,maxL,col,wgt,disp,alpha,dy){if(!txt||alpha<=0)return 0;x.save();x.globalAlpha=alpha;x.fillStyle=col;x.font=F(wgt||700,px,disp);const h=wrapT(x,txt,X,Y+(dy||0),maxW,lh,maxL||3);x.restore();return h}
+function vBg(x,W,H,t,dark){const g=x.createLinearGradient(0,0,W,H);if(dark){g.addColorStop(0,t.dk||'#12131a');g.addColorStop(1,'#050608')}else{g.addColorStop(0,'#ffffff');g.addColorStop(1,t.bg)}x.fillStyle=g;x.fillRect(0,0,W,H)}
+const hexA=(c,a)=>{const m=/^#([0-9a-f]{6})$/i.exec(c||'');if(!m)return a?c:'rgba(255,255,255,0)';const n=parseInt(m[1],16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+function vGlow(x,cx,cy,r,col,a){x.save();x.globalAlpha=a;const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,hexA(col,1));g.addColorStop(1,hexA(col,0));x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2);x.restore()}
+const VS={
+ intro(x,W,H,P,s,p){const t=P.t,c=P.c,u=H;x.drawImage(vCache('introbg',W,H,(y)=>{vBg(y,W,H,t,true);vGlow(y,W*.68,H*.5,H*.62,t.acc,.55)}),0,0);
+  const pc=prodCanvas(H*.62,H*.72,true);drawPC(x,pc,W*.68,H*.52,.86+.14*ease(p/.5),ease(p/.12));
+  vText(x,(c.brand||'').toUpperCase(),u*.04,W*.07,H*.32,W*.4,u*.04,1,t.lt||'#cdf560',700,0,ease(seg(p,.1,.3)));
+  vText(x,fixAplusText(tc(c.product||c.headline)),u*.095,W*.07,H*.46,W*.46,u*.108,2,'#fff',700,1,ease(seg(p,.2,.45)),(1-ease(seg(p,.2,.45)))*u*.04);
+  const b=(c.benefits||[])[0];if(b)vText(x,fixAplusText(b.lead),u*.046,W*.07,H*.76,W*.44,u*.058,2,'rgba(255,255,255,.8)',500,0,ease(seg(p,.4,.6)))},
+ hero(x,W,H,P,s,p){const t=P.t,c=P.c,u=H;x.drawImage(vCache('herobg',W,H,(y)=>{vBg(y,W,H,t,false);vGlow(y,W*.5,H*.5,H*.6,t.lt||t.bg,.7)}),0,0);
+  const pc=prodCanvas(H*.7,H*.74,false);const sc=1+.06*p;const w=pc.width*sc,h=pc.height*sc;const tmp=vCache('herotmp',Math.ceil(pc.width*1.07),Math.ceil(pc.height*1.07),()=>{});const tx=tmp.getContext('2d');tx.clearRect(0,0,tmp.width,tmp.height);tx.globalCompositeOperation='source-over';tx.drawImage(pc,0,0,w,h);
+  tx.globalCompositeOperation='source-atop';const bx=(p*1.6-.3)*w;const g=tx.createLinearGradient(bx-w*.15,0,bx+w*.15,h);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.38)');g.addColorStop(1,'rgba(255,255,255,0)');tx.fillStyle=g;tx.fillRect(0,0,w,h);tx.globalCompositeOperation='source-over';
+  x.drawImage(tmp,0,0,w,h,W/2-w/2,H*.47-h/2,w,h);
+  x.save();x.globalAlpha=ease(seg(p,.25,.45));pill(x,fit(`Meet the ${[c.brand,c.product].filter(Boolean).join(' ')}`,48),W/2,H*.9,u*.044,t.ink,'#fff');x.restore()},
+ benefit(x,W,H,P,s,p){const t=P.t,u=H,b=s.b,left=s.i%2===0;x.drawImage(vCache('benbg'+(left?1:0),W,H,(y)=>{vBg(y,W,H,t,false);y.save();y.fillStyle=t.lt||t.bg;y.globalAlpha=.55;y.beginPath();y.arc(left?W*.3:W*.7,H*.52,H*.4,0,Math.PI*2);y.fill();y.restore()}),0,0);
+  const pc=prodCanvas(H*.6,H*.68,false);const slide=(1-ease(seg(p,0,.14)))*W*.12*(left?-1:1);drawPC(x,pc,(left?W*.3:W*.7)+slide,H*.53,1+.03*p,ease(seg(p,0,.1)));
+  const X=left?W*.56:W*.08,mw=W*.36;x.save();x.globalAlpha=ease(seg(p,.06,.16));x.fillStyle=t.acc;x.font=F(700,u*.034);x.fillText(`${s.i+1} / ${s.n}`,X,H*.24);x.restore();
+  const bs=ease(seg(p,.08,.2));if(bs>0){x.save();x.translate(X+u*.05,H*.37);x.scale(bs,bs);badge(x,iconFor(b.lead+' '+b.detail),0,0,u*.06,t.acc,'#fff');x.restore()}
+  const h=vText(x,fixAplusText(b.lead),u*.08,X,H*.52,W*.38,u*.092,3,t.ink,700,1,ease(seg(p,.12,.25)),(1-ease(seg(p,.12,.25)))*u*.03);
+  vText(x,fixAplusText(b.detail),u*.048,X,H*.52+h+u*.02,W*.38,u*.062,3,t.sub,500,0,ease(seg(p,.2,.33)))},
+ size(x,W,H,P,s,p){const t=P.t,c=P.c,u=H;x.drawImage(vCache('sizebg',W,H,(y)=>vBg(y,W,H,t,false)),0,0);
+  const pc=prodCanvas(H*.56,H*.64,false);const pw=pc.width,ph=pc.height,pad=Math.max(H*.56,H*.64)*.12;const cx=W*.3,cy=H*.53;drawPC(x,pc,cx,cy,1,ease(seg(p,0,.1)));
+  if(c.dims){const top=cy-ph/2+pad,bot=cy+ph/2-pad,lx=cx-pw/2+pad,rxx=cx+pw/2-pad;const a=ease(seg(p,.12,.4));x.save();x.strokeStyle=t.acc;x.fillStyle=t.acc;x.lineWidth=u*.005;
+   const vx=rxx+u*.06;x.beginPath();x.moveTo(vx,bot);x.lineTo(vx,bot-(bot-top)*a);x.stroke();const hy=bot+u*.05;x.beginPath();x.moveTo(lx,hy);x.lineTo(lx+(rxx-lx)*a,hy);x.stroke();
+   x.font=F(700,u*.044);x.globalAlpha=ease(seg(p,.35,.5));x.fillText(`${c.dims.h} ${c.dims.unit}`,vx+u*.02,(top+bot)/2);x.textAlign='center';x.fillText(`${c.dims.w} ${c.dims.unit}`,(lx+rxx)/2,hy+u*.05);x.restore()}
+  vText(x,'Size & details',u*.07,W*.58,H*.22,W*.36,u*.07,1,t.ink,700,1,ease(seg(p,.05,.18)));
+  (c.specs||[]).slice(0,4).forEach((r,i)=>{const a=ease(seg(p,.2+i*.08,.32+i*.08));vText(x,r[0].toUpperCase(),u*.03,W*.58,H*(.36+i*.15),W*.38,u*.036,1,t.acc,700,0,a);vText(x,r[1],u*.05,W*.58,H*(.36+i*.15)+u*.06,W*.38,u*.06,1,t.ink,600,0,a)})},
+ scene(x,W,H,P,s,p){const t=P.t,c=P.c;const bgc=vCache(`scene-${s.type}-${s.cap}`,W,H,(y)=>drawScene(y,W,H,t,c,labE,s.type,{caption:s.cap}));const z=1+.07*ease(p);x.save();x.translate(W/2,H*.6);x.scale(z,z);x.drawImage(bgc,-W/2,-H*.6);x.restore()},
+ closeup(x,W,H,P,s,p){const t=P.t,u=H,e=labE;x.fillStyle='#fff';x.fillRect(0,0,W,H);const b=(e.an&&e.an.bbox)||{x:.03,y:.03,w:.94,h:.94};const maxZ=Math.min(e.w,e.h)>=1500?2.2:1.6;const z=1+(maxZ-1)*ease(p);
+  const bwp=b.w*e.w,bhp=b.h*e.h,rh=Math.max(bhp*1.12,bwp*1.12*H/W)/z,rw=rh*W/H,cxp=(b.x+b.w/2)*e.w,cyp=(b.y+b.h*(.5-.14*ease(p)))*e.h;prod(x,e,0,0,W,H,{crop:{x:(cxp-rw/2)/e.w,y:(cyp-rh/2)/e.h,w:rw/e.w,h:rh/e.h},cover:1});
+  x.save();x.globalAlpha=ease(seg(p,.1,.25));pill(x,'A closer look',W*.06,H*.88,u*.044,t.ink,'#fff','l');x.restore()},
+ box(x,W,H,P,s,p){const t=P.t,c=P.c,u=H;x.drawImage(vCache('boxbg',W,H,(y)=>{vBg(y,W,H,t,false);vGlow(y,W*.3,H*.55,H*.45,t.lt||t.bg,.8)}),0,0);const pc=prodCanvas(H*.56,H*.62,false);drawPC(x,pc,W*.3,H*.54,.92+.08*ease(seg(p,0,.3)),ease(seg(p,0,.12)));
+  vText(x,'What\'s in the box',u*.07,W*.56,H*.3,W*.4,u*.082,2,t.ink,700,1,ease(seg(p,.05,.2)));const items=String(c.included||`${parseInt(c.count)||1} x ${c.product}`).split(/\s*[,;]\s*/).filter(Boolean).slice(0,4);
+  items.forEach((it,i)=>{const a=ease(seg(p,.18+i*.1,.3+i*.1));x.save();x.globalAlpha=a;badge(x,'box',W*.575,H*(.47+i*.11)-u*.015,u*.028,t.acc,'#fff');x.restore();vText(x,fixAplusText(cap(it)),u*.046,W*.6,H*(.47+i*.11),W*.36,u*.056,1,t.ink,600,0,a)})},
+ end(x,W,H,P,s,p){const t=P.t,c=P.c,u=H;x.drawImage(vCache('endbg',W,H,(y)=>{vBg(y,W,H,t,true);vGlow(y,W*.5,H*.42,H*.6,t.acc,.45)}),0,0);
+  x.save();x.globalAlpha=ease(seg(p,0,.2));x.translate(W*.34,H*.2);logoDraw(x,W*.32,H*.26,t,c,true);x.restore();
+  x.save();x.globalAlpha=ease(seg(p,.15,.35));x.textAlign='center';x.fillStyle='#fff';x.font=F(700,u*.064,1);x.fillText(fit(fixAplusText(tc(c.product||c.headline)),36),W/2,H*.62);x.restore();
+  const bs=(c.benefits||[]).slice(0,3).map(b=>fit(fixAplusText(b.lead),28));let tot=0;const fz=u*.032;x.font=F(700,fz);const ws=bs.map(b=>x.measureText(b).width+fz*1.3);tot=ws.reduce((a,b)=>a+b,0)+u*.02*(bs.length-1);let px=W/2-tot/2;
+  bs.forEach((b,i)=>{x.save();x.globalAlpha=ease(seg(p,.3+i*.08,.45+i*.08));pill(x,b,px,H*.77,fz,'rgba(255,255,255,.14)','#fff','l');x.restore();px+=ws[i]+u*.02})}};
+function vidFrame(x,W,H,P,t){t=Math.max(0,Math.min(P.T-1e-6,t));let i=P.S.findIndex(s=>t<s.t0+s.d);if(i<0)i=P.S.length-1;const s=P.S[i],lt=t-s.t0,XF=.45;
+ const run=(sc,p)=>{try{VS[sc.k](x,W,H,P,sc,p)}catch(err){console.error(err);x.fillStyle='#fff';x.fillRect(0,0,W,H)}};
+ if(i>0&&lt<XF){run(P.S[i-1],1);const buf=vCache('xfade',W,H,()=>{});const bx=buf.getContext('2d');bx.setTransform(1,0,0,1,0,0);bx.globalAlpha=1;bx.clearRect(0,0,W,H);bx.textBaseline='alphabetic';const keep=x;x=bx;run(s,lt/s.d);x=keep;x.save();x.globalAlpha=lt/XF;x.drawImage(buf,0,0);x.restore()}else run(s,lt/s.d)}
+/* minimal MP4 (ISO BMFF) writer for H.264 samples from WebCodecs */
+function muxMP4(samples,avcC,W,H,fps){const TS=90000,te=new TextEncoder();const u32=n=>[(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255],u16=n=>[(n>>8)&255,n&255];
+ const cat=parts=>{const arr=parts.map(q=>q instanceof Uint8Array?q:new Uint8Array(q));const o=new Uint8Array(arr.reduce((a,b)=>a+b.length,0));let k=0;arr.forEach(a=>{o.set(a,k);k+=a.length});return o};
+ const box=(type,...parts)=>{const body=cat(parts),o=new Uint8Array(8+body.length);new DataView(o.buffer).setUint32(0,o.length);o.set(te.encode(type),4);o.set(body,8);return o};
+ const full=(type,v,f,...parts)=>box(type,[v,(f>>16)&255,(f>>8)&255,f&255],...parts);
+ const N=samples.length,durs=samples.map((s,i)=>Math.max(1,Math.round(((i<N-1?samples[i+1].ts:s.ts+1e6/fps)-s.ts)*TS/1e6))),total=durs.reduce((a,b)=>a+b,0);
+ const stts=[];durs.forEach(d=>{const l=stts[stts.length-1];if(l&&l[1]===d)l[0]++;else stts.push([1,d])});
+ const M=[...u32(0x10000),...u32(0),...u32(0),...u32(0),...u32(0x10000),...u32(0),...u32(0),...u32(0),...u32(0x40000000)],ms=Math.round(total/TS*1000);
+ const mvhd=full('mvhd',0,0,u32(0),u32(0),u32(1000),u32(ms),u32(0x10000),u16(0x100),new Uint8Array(10),M,new Uint8Array(24),u32(2));
+ const tkhd=full('tkhd',0,3,u32(0),u32(0),u32(1),u32(0),u32(ms),new Uint8Array(8),u16(0),u16(0),u16(0),u16(0),M,u32(W*65536),u32(H*65536));
+ const mdhd=full('mdhd',0,0,u32(0),u32(0),u32(TS),u32(total),u16(0x55c4),u16(0));const hdlr=full('hdlr',0,0,u32(0),te.encode('vide'),new Uint8Array(12),te.encode('VideoHandler\0'));
+ const vmhd=full('vmhd',0,1,new Uint8Array(8)),dinf=box('dinf',full('dref',0,0,u32(1),full('url ',0,1)));const cn=new Uint8Array(32),nm=te.encode('ListGlow');cn[0]=nm.length;cn.set(nm,1);
+ const avc1=box('avc1',new Uint8Array(6),u16(1),u16(0),u16(0),new Uint8Array(12),u16(W),u16(H),u32(0x480000),u32(0x480000),u32(0),u16(1),cn,u16(0x18),u16(0xffff),box('avcC',avcC));
+ const stsd=full('stsd',0,0,u32(1),avc1),sttsB=full('stts',0,0,u32(stts.length),...stts.map(([c,d])=>[...u32(c),...u32(d)]));const keys=samples.map((s,i)=>s.key?i+1:0).filter(Boolean);
+ const stss=full('stss',0,0,u32(keys.length),...keys.map(k=>u32(k))),stsz=full('stsz',0,0,u32(0),u32(N),...samples.map(s=>u32(s.b.length))),stsc=full('stsc',0,0,u32(1),u32(1),u32(N),u32(1));
+ const ftyp=box('ftyp',te.encode('isom'),u32(512),te.encode('isomiso2avc1mp41'));
+ const moov=off=>box('moov',mvhd,box('trak',tkhd,box('mdia',mdhd,hdlr,box('minf',vmhd,dinf,box('stbl',stsd,sttsB,stss,stsz,stsc,full('stco',0,0,u32(1),u32(off)))))));
+ const m0=moov(0),mv=moov(ftyp.length+m0.length+8);const mh=new Uint8Array(8);new DataView(mh.buffer).setUint32(0,8+samples.reduce((a,s)=>a+s.b.length,0));mh.set(te.encode('mdat'),4);
+ return new Blob([ftyp,mv,mh,...samples.map(s=>s.b)],{type:'video/mp4'})}
+async function makeVideo(len,onProg){if(labE&&labE.tainted)throw new Error('Amazon didn\'t let your browser read this photo, so it can\'t go into a video file. Click “Upload photos” at the top of Product Image Studio, add your original product photo, then make the video.');const P=vidPlan(len);const cv=document.createElement('canvas');cv.width=VW;cv.height=VH;const x=cv.getContext('2d');x.textBaseline='alphabetic';const N=Math.round(P.T*VFPS);
+ if(window.VideoEncoder&&window.VideoFrame){let cfg=null;for(const codec of ['avc1.640028','avc1.4d0028','avc1.42e028']){const k={codec,width:VW,height:VH,bitrate:6e6,framerate:VFPS,avc:{format:'avc'},latencyMode:'realtime'};try{if((await VideoEncoder.isConfigSupported(k)).supported){cfg=k;break}}catch(e){}}
+  if(cfg){try{const samples=[];let desc=null,err=null;const enc=new VideoEncoder({output:(ch,meta)=>{const d=meta&&meta.decoderConfig&&meta.decoderConfig.description;if(d&&!desc)desc=ArrayBuffer.isView(d)?new Uint8Array(d.buffer,d.byteOffset,d.byteLength).slice():new Uint8Array(d).slice();const b=new Uint8Array(ch.byteLength);ch.copyTo(b);samples.push({b,key:ch.type==='key',ts:ch.timestamp})},error:e=>{err=e}});
+    enc.configure(cfg);for(let i=0;i<N;i++){if(err)throw err;vidFrame(x,VW,VH,P,i/VFPS);const f=new VideoFrame(cv,{timestamp:Math.round(i*1e6/VFPS),duration:Math.round(1e6/VFPS)});enc.encode(f,{keyFrame:i%(VFPS*2)===0});f.close();
+     while(enc.encodeQueueSize>6)await new Promise(r=>setTimeout(r,4));if(i%10===0){onProg(i/N);await new Promise(r=>setTimeout(r,0))}}
+    await enc.flush();enc.close();if(err)throw err;if(!desc||!samples.length)throw new Error('no H.264 config');for(let i=1;i<samples.length;i++)if(samples[i].ts<samples[i-1].ts)throw new Error('reordered frames');
+    onProg(1);return{blob:muxMP4(samples,desc,VW,VH,VFPS),ext:'mp4',T:P.T}}catch(e){console.warn('WebCodecs path failed, recording instead',e)}}}
+ const mt=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));if(!mt||!cv.captureStream)throw new Error('This browser can\'t make videos. Try Chrome or Edge on a computer.');
+ const rec=new MediaRecorder(cv.captureStream(VFPS),{mimeType:mt,videoBitsPerSecond:6e6}),parts=[];rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};const stopped=new Promise(r=>rec.onstop=r);rec.start(1000);const t0=performance.now();
+ await new Promise(res=>{const step=()=>{const t=(performance.now()-t0)/1000;if(t>=P.T){res();return}vidFrame(x,VW,VH,P,t);onProg(t/P.T);requestAnimationFrame(step)};step()});rec.stop();await stopped;
+ return{blob:new Blob(parts,{type:mt.split(';')[0]}),ext:mt.includes('mp4')?'mp4':'webm',T:P.T}}
+function vidTitle(c){const base=fixAplusText([c.brand,tc(c.product||c.headline)].filter(Boolean).join(' '));const b=(c.benefits||[]).map(q=>fixAplusText(q.lead)).find(l=>(base+': '+l).length<=60);return b?`${base}: ${b}`:fit(base,60)}
+async function renderVideo(){const box=$('#vidcard');if(!box)return;labLoad();const S=srcList();labC=labContent();if(!labE)labE=await loadImg(S[labSrc]?S[labSrc].u:'');try{await document.fonts.ready}catch(e){}VC.clear();
+ const P=vidPlan(vidLen),c=P.c,title=vidTitle(c);const names={intro:'Opening: brand and product',hero:'Hero shot',benefit:'Benefit',size:'Size and details',scene:'In use',closeup:'Close-up',box:'What\'s in the box',end:'Brand end card'};
+ const mm=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+ box.innerHTML=`<div class="vwrap"><canvas id="vcv" width="960" height="540"></canvas><div class="row" style="margin-top:8px;gap:8px;align-items:center"><button class="pri" type="button" id="vplay">Play</button><input type="range" id="vscrub" min="0" max="${P.T}" step="0.05" value="0" style="flex:1"><span class="sm mut" id="vtime">0:00 / ${mm(P.T)}</span></div></div>
+ <div class="vside"><div class="seg" style="margin-bottom:10px"><button type="button" id="vlenL" class="${vidLen==='listing'?'on':''}">Listing video · ${mm(62)}</button><button type="button" id="vlenS" class="${vidLen==='short'?'on':''}">Short · 0:30</button></div>
+ <p class="sm mut" style="margin:0 0 8px">${vidLen==='listing'?'For your product page. Amazon lists 1 to 12 minutes for seller-uploaded product videos.':'For Sponsored Brands video ads and social posts.'} 1920×1080 MP4, no sound, text on screen so it works muted.</p>
+ <ol class="vstory">${P.S.map(s=>`<li><span class="mut sm">${mm(s.t0)}</span> ${s.k==='benefit'?`Benefit ${s.i+1}: ${esc(s.b.lead)}`:s.k==='scene'?`In use: ${esc(SCENE_N[s.type]||s.type)}`:names[s.k]}</li>`).join('')}</ol>
+ <div class="fld" style="margin-top:10px"><div class="row"><b>Video title</b><span class="row" style="gap:8px"><span class="cnt">${title.length} / 60</span><button class="cp" type="button" id="vtcopy">Copy</button></span></div><p style="margin:4px 0 0">${esc(title)}</p></div>
+ <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><button class="pri" type="button" id="vmake">${vidOut?'Make again':'Create MP4 video'}</button><button type="button" class="cp" id="vthumb">Download thumbnail</button></div>
+ <div id="vprog" class="sm mut" style="margin-top:8px">${vidOut?`Ready: ${vidOut.name} (${(vidOut.blob.size/1048576).toFixed(1)} MB) <button class="cp" type="button" id="vdl">Download again</button>`:'Takes about a minute. Keep this tab open.'}</div>
+ <p class="sm mut" style="margin-top:10px">Upload in Seller Central → Catalog → Upload and Manage Videos, and add your ASIN. Video upload usually needs Brand Registry. Amazon reviews every video before it goes live.</p></div>`;
+ const cv=$('#vcv'),x=cv.getContext('2d');x.textBaseline='alphabetic';const draw=t=>{vidT=t;vidFrame(x,cv.width,cv.height,P,t);$('#vscrub').value=t;$('#vtime').textContent=`${mm(t)} / ${mm(P.T)}`};draw(Math.min(vidT,P.T-.01)||P.S[0].d*.8);
+ const stop=()=>{if(vidPlay){cancelAnimationFrame(vidPlay.raf);vidPlay=null;$('#vplay').textContent='Play'}};
+ $('#vplay').onclick=()=>{if(vidPlay)return stop();const st0=performance.now()-vidT*1000;vidPlay={};$('#vplay').textContent='Pause';const loop=()=>{if(!vidPlay||!document.body.contains(cv))return;let t=(performance.now()-st0)/1000;if(t>=P.T){draw(P.T-.01);stop();vidT=0;return}draw(t);vidPlay.raf=requestAnimationFrame(loop)};loop()};
+ $('#vscrub').oninput=e=>{stop();draw(+e.target.value)};
+ $('#vlenL').onclick=()=>{stop();vidLen='listing';vidT=0;renderVideo()};$('#vlenS').onclick=()=>{stop();vidLen='short';vidT=0;renderVideo()};
+ $('#vtcopy').onclick=e=>copy(title,e.target);
+ $('#vthumb').onclick=()=>{const t=document.createElement('canvas');t.width=VW;t.height=VH;const tx=t.getContext('2d');tx.textBaseline='alphabetic';vidFrame(tx,VW,VH,P,P.S[0].d*.85);t.toBlob(b=>b?saveBlob(b,`${st.asin}-video-thumbnail.jpg`):toast('Couldn\'t create the thumbnail here. Open ListGlow from your GitHub link.'),'image/jpeg',.92)};
+ if($('#vdl'))$('#vdl').onclick=()=>saveBlob(vidOut.blob,vidOut.name);
+ $('#vmake').onclick=async()=>{if(vidBusy)return;stop();vidBusy=true;const b=$('#vmake');b.disabled=true;const pr=$('#vprog');
+  try{const out=await makeVideo(vidLen,f=>{pr.textContent=`Creating video… ${Math.round(f*100)}%`});const name=`${st.asin}-product-video-${vidLen==='short'?'30s':'62s'}.${out.ext}`;vidOut={blob:out.blob,name,ext:out.ext};LAB.video={len:vidLen,at:Date.now()};try{labSave()}catch(e){}
+   saveBlob(out.blob,name);pr.innerHTML=`Ready: ${esc(name)} (${(out.blob.size/1048576).toFixed(1)} MB)${out.ext!=='mp4'?' · This browser saved WebM. Amazon needs MP4 or MOV, so make it in Chrome or Edge for an MP4.':''} <button class="cp" type="button" id="vdl">Download again</button>`;$('#vdl').onclick=()=>saveBlob(vidOut.blob,vidOut.name);toast('Video created');try{renderPolicy()}catch(e){}}
+  catch(e){console.error(e);pr.textContent='Couldn\'t create the video: '+(e&&e.message||e)}finally{vidBusy=false;b.disabled=false}};
+}
+
 /* ---------- compliance check + generated image set ---------- */
 function slotVariants(def,gen){return def.styles.map((sty,i)=>({id:`${def.id}:${sty}:${gen}`,style:sty,name:STYLE_N[sty],theme:themeList()[gen%themeList().length],pre:preScore(def.id,sty,labC,labE)}))}
 function rankList(slot,vs){const anyVotes=vs.some(v=>eloOf(slot,v.id).n);return vs.slice().sort((a,b)=>anyVotes?(eloOf(slot,b.id).r+b.pre.s*.01)-(eloOf(slot,a.id).r+a.pre.s*.01):b.pre.s-a.pre.s)}
-function bestFor(def){if(def.id==='lifestyle'){const u=(LAB.uploads||[])[0];return u?{id:'lifestyle:photo:0',style:'photo',name:'Your photo 1',theme:THEMES[0],pre:{s:75,why:[]},eU:u}:null}
+function bestFor(def){if(def.id==='lifestyle'){const u=(LAB.uploads||[])[0];const ctl=LAB.control.lifestyle;if(u&&(!ctl||/photo/.test(ctl))){const k=ctl?+ctl.split(':')[2]||0:0;return{id:`lifestyle:photo:${k}`,style:'photo',name:'Your photo',theme:THEMES[0],pre:{s:90,why:[]},eU:LAB.uploads[k]||u}}}
  const vs=slotVariants(def,LAB.gen[def.id]||0);const ctl=LAB.control[def.id]&&vs.find(v=>v.id===LAB.control[def.id]);return ctl||rankList(def.id,vs)[0]}
 let SETPLAN=[];
 async function renderCompliance(){const box=$('#compl');if(!box)return;const S=srcList(),listing=S.filter(s=>s.kind==='listing');if(!labC)labC=labContent();if(!labE)labE=await loadImg(S[labSrc]?S[labSrc].u:'');try{await document.fonts.ready}catch(e){}const es=await Promise.all(listing.map(s=>loadImg(s.u)));
@@ -860,7 +985,7 @@ async function renderCompliance(){const box=$('#compl');if(!box)return;const S=s
  box.innerHTML=`<div class="row" style="justify-content:space-between"><h3 style="margin:0">Amazon image compliance</h3><span class="tag ${L.some(x=>x[0]===0)?'bad':''}">${L.filter(x=>x[0]===0).length} issue${L.filter(x=>x[0]===0).length===1?'':'s'}</span></div>
  <ul class="compl">${L.map(x=>`<li><span class="${x[0]===1?'y':x[0]===0?'x':'u'}">${x[0]===1?'✓':x[0]===0?'✗':'•'}</span><span>${esc(x[1])}</span></li>`).join('')}</ul>
  ${gen.length?`<h3 style="margin:16px 0 4px">Generated image set: ${gen.length} image${gen.length>1?'s':''} to add or replace</h3><p class="sm mut" style="margin:0">Each one is the current leader or winner for its slot. Files are named the way Amazon expects (ASIN.MAIN, ASIN.PT01…), 2000×2000 JPEG.</p>
- <div class="setstrip">${SETPLAN.map((p,k)=>p.keep?`<figure class="kept"><img src="${esc(p.u)}" alt="" referrerpolicy="no-referrer"><figcaption>${p.def.n}<br>keep current</figcaption></figure>`:p.v?`<figure><canvas id="set${k}"></canvas><figcaption><b>${esc(fileName(p.i))}</b><br>${p.def.n} · ${esc(p.why)}</figcaption></figure>`:`<figure><div style="width:130px;height:130px;border:2px dashed var(--line);border-radius:10px;display:grid;place-items:center;text-align:center;padding:8px" class="sm mut">Upload a real photo</div><figcaption>${p.def.n} · ${esc(p.why)}</figcaption></figure>`).join('')}</div>
+ <div class="setstrip">${SETPLAN.map((p,k)=>p.keep?`<figure class="kept"><img src="${esc(p.u)}" alt="" referrerpolicy="no-referrer"><figcaption>${p.def.n}<br>keep current</figcaption></figure>`:p.v?`<figure><canvas id="set${k}"></canvas><figcaption><b>${esc(fileName(p.i))}</b><br>${p.def.n} · ${esc(p.why)}<br><span class="mut">${esc(PERF[p.def.id]||'')}</span></figcaption></figure>`:`<figure><div style="width:130px;height:130px;border:2px dashed var(--line);border-radius:10px;display:grid;place-items:center;text-align:center;padding:8px" class="sm mut">Upload a real photo</div><figcaption>${p.def.n} · ${esc(p.why)}</figcaption></figure>`).join('')}</div>
  <div class="row"><button class="pri" type="button" id="setzip">Download image set (ZIP)</button>${skip.length?`<span class="sm mut">${skip.map(p=>p.def.n).join(', ')} needs a real photo of your product. Use + Upload photos.</span>`:''}</div>
  ${needMain&&m&&m.an&&m.an.white<.97?'<p class="sm" style="color:var(--cl);margin:8px 0 0">Your main photo isn\'t on white, so a compliant main image can\'t be made from it. Upload a product photo shot on white, select it above, and the main image regenerates.</p>':''}`:'<p class="sm mut" style="margin:10px 0 0">Every slot is covered. Use the variants below to test better versions.</p>'}`;
  for(let k=0;k<SETPLAN.length;k++){const p=SETPLAN[k];if(p.keep||!p.v)continue;const cv=$('#set'+k);if(cv){if(p.v.eU)p.v.e=await loadImg(p.v.eU);drawV(cv,p.v,260)}}
@@ -876,7 +1001,7 @@ async function zipDownload(files,zipName){if(!files.length){toast('Nothing to do
 /* ---------- A+ Content & Brand Story ---------- */
 const AP_THEMES=[{n:'Cobalt',bg:'#eef0ff',dk:'#12131a',acc:'#3a4bff',ink:'#12131a',sub:'#5b5e70',lt:'#cdf560'},{n:'Forest',bg:'#edf5e7',dk:'#14261a',acc:'#2f7a3e',ink:'#14261a',sub:'#4f5b45',lt:'#cdeb8b'},{n:'Charcoal',bg:'#f3f3f3',dk:'#1c1c1c',acc:'#e04a2c',ink:'#1c1c1c',sub:'#555555',lt:'#ffb199'},{n:'Sand',bg:'#f7f1e8',dk:'#2b2219',acc:'#b5651d',ink:'#2b2219',sub:'#6b5d4f',lt:'#f2c48d'}];
 const bgH=(x,W,H,c)=>{x.fillStyle=c;x.fillRect(0,0,W,H)};
-const fit=(s,n)=>{s=(s||'').replace(/\s+/g,' ').trim();if(s.length<=n)return s;const c=s.slice(0,n-1);return c.slice(0,Math.max(c.lastIndexOf(' '),n*.6)).replace(/[,;:–-]\s*$/,'')+'…'};
+const fit=(s,n)=>{s=fixAplusText((s||'').replace(/\s+/g,' ').trim());if(s.length<=n)return s;const c=s.slice(0,n);return c.slice(0,Math.max(c.lastIndexOf(' '),n*.6)).replace(/[,;:–-]\s*$/,'').trim()};
 let apLogo=null;
 function wordmark(x,W,H,brand,t,onDark){const name=brand||'Your brand';let px=H*.42;x.font=F(700,px,1);while(x.measureText(name).width>W*.86&&px>8){px-=2;x.font=F(700,px,1)}x.textAlign='center';x.textBaseline='middle';x.fillStyle=onDark?'#fff':t.ink;x.fillText(name,W/2,H*.47);x.fillStyle=onDark?t.lt:t.acc;const w=Math.min(W*.86,x.measureText(name).width);x.fillRect(W/2-w*.18,H*.47+px*.62,w*.36,Math.max(2,H*.03));x.textAlign='left';x.textBaseline='alphabetic'}
 function logoDraw(x,W,H,t,c,onDark){if(apLogo){const r=Math.min(W*.9/apLogo.w,H*.8/apLogo.h);const w=apLogo.w*r,h=apLogo.h*r;x.drawImage(apLogo.img,(W-w)/2,(H-h)/2,w,h)}else wordmark(x,W,H,c.brand,t,onDark)}
@@ -897,7 +1022,7 @@ function apAssets(){const TH=apThemes(),t=TH[Math.min(LAB.apTheme||0,TH.length-1
   text:[['Headline (overlaid by Amazon on the left)',fit(pb[1]?pb[1].lead:prodT,70),70],['Body text',fit(pb[1]&&pb[1].detail||B.aplus[0].b||'',300)],alt(pb[1]&&pb[1].lead)],note:'Amazon overlays your headline and body text on the left side, so that area is kept clear.'},
  {id:'specs',grp:'A',mod:'Standard Single Image & Highlights',sizes:[[300,300]],draw:[(x,W,H)=>{bgH(x,W,H,'#fff');prod(x,labE,W*.06,H*.06,W*.88,H*.88,{shadow:1})}],
   text:[['Headline','Specifications'],...det.map((r,i)=>[`Highlight ${i+1}`,`${r[0]}: ${r[1]}`]),alt('specifications')]}];
- const qa=(B.faq||[]).slice(0,3);
+ const qa=(B.faq||[]).filter(q=>!POL.guarantee.test(q[0]+' '+q[1])).slice(0,3);
  const Bs=[
  {id:'bsbg',grp:'B',mod:'Brand Carousel Background (required)',sizes:[[1464,625],[463,625]],labels:['Desktop','Mobile'],draw:[(x,W,H)=>{bgG(x,W,H,t,1);prod(x,labE,W*.6,H*.1,W*.34,H*.82,{cut:1,dark:1,shadow:1});
    x.save();x.translate(W*.05,H*.2);logoDraw(x,W*.28,H*.22,t,c,true);x.restore();x.fillStyle=t.lt||'#cdf560';x.fillRect(W*.065,H*.5,W*.05,H*.012);x.fillStyle='rgba(255,255,255,.82)';x.font=F(500,H*.05);wrapT(x,fit(prodT,40),W*.065,H*.61,W*.28,H*.065,2)},
@@ -907,7 +1032,7 @@ function apAssets(){const TH=apThemes(),t=TH[Math.min(LAB.apTheme||0,TH.length-1
   text:[['Description',fit(F2.about&&F2.about.v?`${F2.about.v} ${pb.slice(0,3).map(b=>b.lead).join(' · ')}`:`${brand} makes ${(w=>/(s|x|z|ch|sh)$/.test(w)?w+'es':w+'s')(prodT.toLowerCase())}. What sets them apart: ${joinList(pb.slice(0,3).map(b=>b.lead.toLowerCase()))}.`,450),450]],note:F2.about&&F2.about.v?'':'Tip: add a sentence about who you are in AI Listing Blueprint → About your brand, and it appears here.'},
  {id:'bsf1',grp:'B',mod:'Brand Focus Image',sizes:[[362,453]],draw:[(x,W,H)=>{bgG(x,W,H,t);prod(x,labE,W*.08,H*.1,W*.84,H*.84,{cut:1,shadow:1});badge(x,ic(pb[0]),W*.14,H*.11,W*.075,t.acc,'#fff')}],text:[['Headline',fit(prodT,30),30],['Body text',fit(pb[0]?`${pb[0].lead}. ${pb[0].detail||''}`:'',135),135],alt(pb[0]&&pb[0].lead)]},
  {id:'bsf2',grp:'B',mod:'Brand Focus Image',sizes:[[362,453]],draw:[(x,W,H)=>{bgH(x,W,H,'#fff');prod(x,labE,0,0,W,H,{crop:zoomCrop(labE,.3),cover:1});const g=x.createLinearGradient(0,H*.7,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=g;x.fillRect(0,H*.7,W,H*.3);badge(x,ic(pb[1]),W*.14,H*.89,W*.075,t.lt||'#cdf560',t.dk||'#12131a')}],text:[['Headline',fit(pb[1]?pb[1].lead:'Made to last',30),30],['Body text',fit(pb[1]?pb[1].detail||pb[1].lead:'',135),135],alt(pb[1]&&pb[1].lead)]},
- {id:'bsasin',grp:'B',mod:'Brand ASIN & Store Showcase',sizes:[[166,182]],draw:[(x,W,H)=>{bgH(x,W,H,'#fff');prod(x,labE,W*.06,H*.06,W*.88,H*.88)}],text:[['Headline',fit(`Shop ${brand}`,30),30],['ASIN',st.asin]],note:'Add up to 4 of your ASINs. Clip your other products to make their cards.'},
+ {id:'bsasin',grp:'B',mod:'Brand ASIN & Store Showcase',sizes:[[166,182]],draw:[(x,W,H)=>{bgH(x,W,H,'#fff');prod(x,labE,W*.06,H*.06,W*.88,H*.88)}],text:[['Headline',fit(`More from ${brand}`,30),30],['ASIN',st.asin]],note:'Add up to 4 of your ASINs. Clip your other products to make their cards.'},
  {id:'bsqa',grp:'B',mod:'Brand Q&A',sizes:[],draw:[],text:qa.length?qa.map((q,i)=>[`Question & answer ${i+1}`,`${q[0]} ${q[1]}`]):[['Questions','Add size, material and what\'s in the box in Blueprint to generate answers.']],note:'Up to 3 questions, 750 characters combined.'}];
  return A.concat(Bs)}
 async function renderAplus(){labLoad();BUILT=null;try{renderBuilder()}catch(e){}labC=labContent();const S=srcList();labE=await loadImg(S[labSrc]?S[labSrc].u:'');try{await document.fonts.ready}catch(e){}
@@ -929,6 +1054,79 @@ $('#aptheme').addEventListener('click',e=>{const b=e.target.closest('[data-apt]'
 $('#logoup').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const u=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
  const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});if(!im){toast('That file couldn\'t be read.');return}const m=Math.min(1,800/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*m);cv.height=Math.round(im.naturalHeight*m);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
  LAB.logo=cv.toDataURL('image/png');try{labSave()}catch(x){}e.target.value='';renderAplus();toast('Logo added')});
+
+/* ---------- Amazon policy check (title, bullets, description, search terms, A+) ---------- */
+const POL={
+ titleChars:/[!$?_{}^¬¦]/g,
+ bulletChars:/[™®€…†‡¢£¥©±~]|[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{2705}\u{274C}]/gu,
+ exempt:new Set('a an the and or but nor for so yet of in on at to by with from into onto over under up as per via'.split(' ')),
+ promo:/\b(best[- ]?sell(?:er|ing)|top[- ]?rated|#1|number one|no\.\s?1|best(?!\s+results)|cheapest|cheap|affordable|bonus|free shipping|free gift|on sale|sale|discount(?:ed)?|deal|buy now|add to cart|get yours now|shop with us|order now|limited time|hot item)\b/gi,
+ guarantee:/\b(guarantee[ds]?|money[- ]back|full refund|refunds?|satisfaction|warrant(?:y|ies|ed))\b/i,
+ restricted:/\b(anti[- ]?bacterial|antimicrobial|anti[- ]?viral|antifungal|kills? (?:germs|bacteria|viruses)|sanitiz\w*|disinfect\w*|eco[- ]?friendly|biodegradable|compostable|non[- ]?toxic|fda[- ]approved|cures?|prevents? (?:disease|illness))\b/gi,
+ temporary:/\b(new|brand new|latest|available now|on sale|limited time|last chance|just launched|today|current|discounted)\b/gi,
+ subjective:/\b(amazing|best|cheap|cheapest|effective|fastest|good deal|least|most|popular|trending)\b/gi};
+const STOPW_EXTRA='insulated stainless steel water bottle large small premium new original classic professional pro portable electric manual glass plastic wooden kids baby pet dog cat home kitchen travel outdoor';
+const KNOWN_BRANDS='amazon amazonbasics bodum yeti stanley owala contigo hydroflask thermos zojirushi keurig nespresso cuisinart oxo kitchenaid breville dyson logitech sony bose jbl lego crocs anker samsung nike adidas coleman igloo cerave olaplex neutrogena nivea colgate gillette braun philips dewalt makita ryobi bosch garmin fitbit pyrex tupperware rubbermaid ozark simplehuman instapot vitamix nutribullet'.split(' ');
+const brandWords=b=>{const own=wds(b),gen=new Set(wds((LIVE?LIVE.seed:'french press coffee maker')+' '+(curP().title||'')+' '+STOPW_EXTRA));const comp=[...((LIVE&&LIVE.competitors)||[]).map(c=>wds(c.title)[0]),...(COMP||[]).slice(1).map(c=>wds(c.t||'')[0])].filter(w=>w&&w.length>2&&!gen.has(w)&&!/^\d/.test(w));return new Set([...own,...KNOWN_BRANDS,...comp])};
+const stemW=w=>w.toLowerCase().replace(/ies$/,'y').replace(/(ses|xes|zes|ches|shes)$/,m=>m.slice(0,-2)).replace(/s$/,'');
+function titleRepeats(t,brand){const bt=new Set(wds(brand).map(stemW)),c={};wds(t).forEach(w=>{if(POL.exempt.has(w)||/^\d/.test(w))return;const k=stemW(w);c[k]=(c[k]||0)+1});return Object.entries(c).filter(e=>e[1]>2&&!(bt.has(e[0])&&e[1]<=2+1)).map(e=>e[0])}
+const hasRe=(re,s)=>{re.lastIndex=0;const r=re.test(s);re.lastIndex=0;return r};
+const matches=(re,s)=>{re.lastIndex=0;const m=[...new Set((String(s).match(re)||[]).map(x=>x.toLowerCase()))];re.lastIndex=0;return m};
+const capsAcr=w=>/^[A-Z0-9/-]{2,5}$/.test(w);
+function fixTitle(t,brand){t=t.replace(/[$£€]\s?\d+(?:[.,]\d{1,2})?/g,'').replace(POL.titleChars,'').replace(POL.promo,'').replace(/\s+,/g,',').replace(/\s*–\s*/g,' – ').replace(/\s{2,}/g,' ').replace(/(,\s*)+,/g,',').trim().replace(/^[,–-]\s*|[,–-]\s*$/g,'');
+ let segs=t.split(/,\s*|\s+–\s+/);let out=t;let guard=0;while(titleRepeats(out,brand).length&&segs.length>1&&guard++<12){const rep=titleRepeats(out,brand);let idx=-1;for(let i=segs.length-1;i>0;i--){if(wds(segs[i]).some(w=>rep.includes(stemW(w)))){idx=i;break}}if(idx<0)break;segs.splice(idx,1);out=segs.join(', ')}
+ for(let k=0;k<3;k++)out=out.replace(/\b((?:[\w'-]+\s+){0,2}[\w'-]+)\s+\1\b/gi,'$1');
+ while(out.length>200&&segs.length>1){segs.pop();out=segs.join(', ')}if(out.length>200)out=out.slice(0,200).replace(/\s\S*$/,'');return out.trim()}
+function fixBullet(b){b=String(b||'').replace(POL.bulletChars,'').replace(/\bASIN\b|\bB0[A-Z0-9]{8}\b|\b(N\/A|n\/a|TBD|to be decided|not applicable)\b/g,'').replace(/\s{2,}/g,' ').trim();
+ const m=b.match(/^([^:;]{2,60}?)(?::|\s[–—-])\s*(.*)$/);let lead=m?m[1].trim():'',body=m?m[2]:b;if(lead&&(POL.guarantee.test(lead)||hasRe(POL.promo,lead)&&lead.split(/\s+/).length<4))lead='';
+ let parts=body.split(/;\s*|\.\s+(?=[A-Za-z])/).map(s=>s.trim().replace(/[.!?]+$/,'')).filter(Boolean).filter(s=>!POL.guarantee.test(s));
+ parts=parts.filter(s=>!(hasRe(POL.promo,s)&&s.split(/\s+/).length<6)).map(s=>s.replace(POL.promo,'').replace(/\s{2,}/g,' ').trim()).filter(s=>s.length>1).map(s=>s===s.toUpperCase()&&/[A-Z]{3}/.test(s)?cap(s.toLowerCase()):s);
+ if(lead===lead.toUpperCase()&&/[A-Z]{3}/.test(lead))lead=lead.split(' ').map((w,i)=>/^\d/.test(w)||(capsAcr(w)&&w.length<=3&&!POL.exempt.has(w.toLowerCase()))?w:(i&&POL.exempt.has(w.toLowerCase())?w.toLowerCase():cap(w.toLowerCase()))).join(' ');
+ if(!parts.length)return '';let s=(lead?lead+': ':'')+parts.join('; ');if(s===s.toUpperCase()&&/[A-Z]{4}/.test(s))s=cap(s.toLowerCase());s=cap(s.replace(/[.!?]+$/,''));
+ while(s.length>=255&&s.includes('; '))s=s.slice(0,s.lastIndexOf('; '));if(s.length>=255)s=s.slice(0,250).replace(/\s\S*$/,'');return s}
+function fixDesc(d){return String(d||'').replace(/<[^>]+>/g,'').replace(POL.bulletChars,'').split(/\n{2,}/).map(p=>p.split(/(?<=[.!?])\s+/).filter(x=>!POL.guarantee.test(x)).join(' ').replace(POL.promo,'').replace(/\s{2,}/g,' ').trim()).filter(Boolean).join('\n\n').slice(0,2000)}
+function fixBackend(s,title,brand){const bad=brandWords(brand),inT=new Set(wds(title)),out=[];
+ String(s||'').toLowerCase().replace(/[^\w\s-]/g,' ').split(/\s+/).forEach(w=>{if(!w||POL.exempt.has(w)||bad.has(w)||inT.has(w)||out.includes(w)||/^b0[a-z0-9]{8}$/.test(w)||hasRe(POL.temporary,w)||hasRe(POL.subjective,w))return;if(bytes([...out,w].join(' '))<250)out.push(w)});return out.join(' ')}
+const fixAplusText=s=>String(s||'').split(/(?<=[.!?])\s+/).filter(x=>!POL.guarantee.test(x)).join(' ').replace(POL.promo,'').replace(/[…]/g,'').replace(/\s{2,}/g,' ').trim();
+function policyIssues(L){const brand=(deriveFacts().brand.v||''),I=[];const add=(f,lvl,msg)=>I.push({f,lvl,msg});
+ const t=L.title||'';if(t.length>200)add('title','err',`Title is ${t.length} characters; Amazon's limit is 200`);
+ const tc2=matches(POL.titleChars,t);if(tc2.length)add('title','err',`Title has characters Amazon doesn't allow: ${tc2.join(' ')}`);
+ const rep=titleRepeats(t,brand);if(rep.length)add('title','err',`Title uses “${rep.join('”, “')}” more than twice (plurals count as the same word)`);
+ {const ob=[...brandWords(brand)].filter(w=>!wds(brand).includes(w));const hit=wds(t).filter(w=>ob.includes(w));if(hit.length)add('title','err',`Title mentions another brand: ${[...new Set(hit)].join(', ')}`)}
+ const tp=matches(POL.promo,t);if(tp.length)add('title','err',`Title has promotional words: ${tp.join(', ')}`);
+ const seed=(LIVE?LIVE.seed:'french press');if(t.length>80&&!covers(seed,t.slice(0,80)))add('title','warn',`“${seed}” isn't in the first 80 characters, which is all most phone screens show`);
+ const bl=(L.bullets||[]).filter(b=>b&&b.trim());if(bl.length<3)add('bullets','err',`Only ${bl.length} bullet points; Amazon asks for at least 3`);else if(bl.length<5)add('bullets','warn',`${bl.length} of 5 bullet points`);
+ (L.bullets||[]).forEach((b,i)=>{if(!b||!b.trim())return;const f='b'+i,n=`Bullet ${i+1}`;if(b.length<=10)add(f,'err',`${n} is too short (over 10 characters needed)`);if(b.length>=255)add(f,'err',`${n} is ${b.length} characters; keep it under 255`);
+  const sc=matches(POL.bulletChars,b);if(sc.length)add(f,'err',`${n} has special characters or emojis: ${sc.join(' ')}`);if(/[.!?]\s*$/.test(b))add(f,'warn',`${n} ends with punctuation; Amazon asks for fragments without end punctuation`);
+  if(/^[a-z]/.test(b))add(f,'err',`${n} must start with a capital letter`);if(b===b.toUpperCase()&&/[A-Z]{4}/.test(b))add(f,'err',`${n} is in all caps`);else if(/^[A-Z0-9 &'/-]{8,}\s[–-]/.test(b))add(f,'warn',`${n} starts with an all-caps lead-in; use Title Case and a colon`);
+  if(POL.guarantee.test(b))add(f,'err',`${n} mentions a guarantee, refund or warranty, which bullets can't include`);const pm=matches(POL.promo,b);if(pm.length)add(f,'warn',`${n} has promotional or subjective words: ${pm.join(', ')}`);
+  const rc=matches(POL.restricted,b);if(rc.length)add(f,'warn',`${n} has a restricted claim (${rc.join(', ')}). Keep it only if you have the certification Amazon requires`);if(/\bB0[A-Z0-9]{8}\b|\b(N\/A|TBD)\b/.test(b))add(f,'err',`${n} contains an ASIN or placeholder text`)});
+ const dup=bl.filter((b,i)=>bl.findIndex(x=>x.toLowerCase()===b.toLowerCase())!==i);if(dup.length)add('bullets','warn','Two bullet points are the same');
+ const d=L.desc||'';if(d.length>2000)add('desc','err',`Description is ${d.length} characters; the limit is 2,000`);if(/<[^>]+>/.test(d))add('desc','warn','Description contains HTML tags');if(POL.guarantee.test(d))add('desc','warn','Description mentions a guarantee, refund or warranty');const dp=matches(POL.promo,d);if(dp.length)add('desc','warn',`Description has promotional words: ${dp.join(', ')}`);const dr=matches(POL.restricted,d);if(dr.length)add('desc','warn',`Description has a restricted claim (${dr.join(', ')}); keep only with certification`);
+ const k=L.backend||'',kb=bytes(k);if(kb>=250)add('backend','err',`Search terms are ${kb} bytes; anything 250 or more isn't indexed at all`);
+ const bw=brandWords(brand);const kw=wds(k);const br=kw.filter(w=>bw.has(w));if(br.length)add('backend','err',`Search terms include brand names: ${[...new Set(br)].join(', ')}`);
+ const tmp=matches(POL.temporary,k),sub=matches(POL.subjective,k);if(tmp.length||sub.length)add('backend','err',`Search terms include temporary or subjective words: ${[...tmp,...sub].join(', ')}`);
+ if(/\bb0[a-z0-9]{8}\b/i.test(k))add('backend','err','Search terms include an ASIN');const inT=new Set(wds(L.title||''));const dupT=kw.filter(w=>inT.has(w)&&!POL.exempt.has(w));if(dupT.length)add('backend','warn',`Words already in the title don't need repeating: ${[...new Set(dupT)].slice(0,6).join(', ')}`);
+ if(/[,;.]/.test(k))add('backend','warn','Punctuation isn\'t needed in search terms');
+ return I}
+function fixAll(){const brand=deriveFacts().brand.v||'';opt.title=fixTitle(opt.title,brand);opt.bullets=opt.bullets.map(fixBullet);{let B=[];try{B=buildListing(deriveFacts()).bullets}catch(e){}const have=new Set(opt.bullets.map(x=>x.toLowerCase()));opt.bullets=opt.bullets.map(x=>x&&x.length>10?x:(B.find(y=>!have.has(y.toLowerCase())&&(have.add(y.toLowerCase()),true))||x));while(opt.bullets.length<5){const y=B.find(z=>!have.has(z.toLowerCase()));if(!y)break;have.add(y.toLowerCase());opt.bullets.push(y)}}opt.desc=fixDesc(opt.desc);opt.backend=fixBackend(opt.backend,opt.title,brand);save();renderBp();renderAll();toast('Fixed. Your draft now follows Amazon\'s listing rules.')}
+function organicChecks(L){const p=curP(),seed=LIVE?LIVE.seed:'french press',bl=(L.bullets||[]).filter(Boolean),ni=(SETPLAN&&SETPLAN.length?SETPLAN.filter(q=>q.keep||q.v).length:(p.images||[]).length);
+ return[[covers(seed,(L.title||'').slice(0,80)),`Main keyword “${seed}” in the first 80 characters of the title`,'Search and phone shoppers see it first'],
+  [(L.title||'').length>=60&&(L.title||'').length<=200,'Title between 60 and 200 characters','Room for key terms without being cut off'],
+  [bl.length>=5&&bl.every(b=>b.length>=100&&b.length<255),'5 bullet points with real detail (100–254 characters)','Answers questions that would otherwise stop a purchase'],
+  [bytes(L.backend||'')>=120,`Backend search terms in use (${bytes(L.backend||'')} of 249 bytes)`,'Indexes extra words shoppers search for'],
+  [ni>=7,`${ni} of 7 gallery images ready`,'Full galleries tend to convert better, and conversion helps organic rank'],
+  [true,'A+ Content and Brand Story ready (needs Brand Registry)','Rich content tends to lift conversion'],
+  (()=>{let made=false;try{made=!!(store.get(labKey())||{}).video}catch(e){}return[p.videos>0||made,p.videos>0?'Has a product video':made?'Product video made in Product Image Studio, ready to upload':'No product video yet: make one in Product Image Studio','Video helps shoppers understand the product, which can lift conversion']})()]}
+function renderPolicy(){const box=$('#policy');if(!box)return;const I=policyIssues(opt),E=I.filter(i=>i.lvl==='err'),W=I.filter(i=>i.lvl==='warn');const O=organicChecks(opt);
+ box.innerHTML=`<div class="row" style="justify-content:space-between"><h3 style="margin:0">Amazon policy check</h3><span class="tag ${E.length?'bad':''}">${E.length?`${E.length} must fix`:'Passes Amazon\'s rules'}${W.length?` · ${W.length} to review`:''}</span></div>
+ <p class="sm mut" style="margin:4px 0 8px">Checks your draft against Amazon's title, bullet point, search term and description rules every time you edit.</p>
+ ${I.length?`<ul class="compl">${I.map(i=>`<li><span class="${i.lvl==='err'?'x':'u'}">${i.lvl==='err'?'✗':'!'}</span><span>${esc(i.msg)}</span></li>`).join('')}</ul><div class="row" style="margin-top:10px"><button class="pri" type="button" id="polfix">Fix automatically</button><span class="sm mut">Restricted claims stay for you to decide: keep them only with proof.</span></div>`:'<ul class="compl"><li><span class="y">✓</span><span>Title, bullet points, description and search terms all follow Amazon\'s rules</span></li></ul>'}
+ <h3 style="margin:18px 0 4px">Organic ranking readiness</h3><p class="sm mut" style="margin:0 0 6px">What tends to help a listing get found and chosen. ListGlow can't promise rankings; these are the levers you control.</p>
+ <ul class="compl">${O.map(o=>`<li><span class="${o[0]?'y':'x'}">${o[0]?'✓':'✗'}</span><span>${esc(o[1])} <span class="mut sm">· ${esc(o[2])}</span></span></li>`).join('')}</ul>`;
+ const fb=$('#polfix');if(fb)fb.onclick=fixAll}
+window.__lg={issues:()=>policyIssues(opt),opt:()=>opt,lab:()=>labContent(),ap:()=>apAssets(),build:()=>buildListing(deriveFacts()),fixTitle,fixBullet,fixBackend,sceneURL:(k,S,layout)=>{const cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d');drawScene(x,S,S,themeList()[0],labC||labContent(),labE,k,{caption:'Ready for camping',layout,sub:'Keeps drinks cold 24 hours and hot 12 hours'});return cv.toDataURL('image/jpeg',.85)}};
+const PERF={main:'Product fills 85–90% of the frame, so it looks bigger in search results',benefits:'Answers the top questions at a glance, with text sized for phones',size:'Real dimensions remove “will it fit?” doubts',features:'Shows why it\'s worth it and what\'s included',lifestyle:'Helps shoppers picture it in their own routine',closeup:'Shows build quality up close',brand:'Builds trust in your brand'};
 
 /* ---------- routing ---------- */
 const NAV=[['Workspace'],['products','My products','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Analyze'],['overview','Overview','M3 12l9-8 9 8M5 10v10h14V10'],['analyzer','ASIN Analyzer','M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5'],['keywords','Keyword Intelligence','M4 7h16M4 12h16M4 17h10'],['competitors','Competitor Analysis','M5 20V10M12 20V4M19 20v-7'],['Optimize'],['blueprint','AI Listing Blueprint','M4 20h4L19 9l-4-4L4 16zM13 7l4 4'],['preview','Listing Preview Studio','M3 5h18v12H3zM8 21h8M12 17v4'],['images','Product Image Studio','M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01'],['aplus','A+ & Brand Story','M4 4h16v6H4zM4 14h7v6H4zM15 14h5v6h-5z'],['Grow'],['tracker','Organic Rank Tracker','M3 17l6-6 4 4 8-8M15 7h6v6'],['plan','Growth Reports','M6 3h9l4 4v14H6zM9 12h7M9 16h7'],['Account'],['account','Account & billing','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6'],['setup','Setup','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L14.5 3h-5l-.3 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L5.1 11a7 7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.3 2.5h5l.3-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6c.1-.3.1-.7.1-1z']];
@@ -1008,7 +1206,7 @@ $('#cform').addEventListener('submit',e=>{e.preventDefault();const a=$('#casin')
 const bytes=s=>new TextEncoder().encode(s).length;
 function renderBp(){
  const f=(id,label,val,lim,unit,rows)=>`<div class="fld"><div class="row"><b>${label}</b><span class="row" style="gap:8px"><span class="cnt" id="c-${id}"></span><button class="cp" data-copy="${id}">Copy</button></span></div><textarea id="f-${id}" data-lim="${lim}" data-unit="${unit}" rows="${rows}">${esc(val)}</textarea></div>`;
- $('#bpEdit').innerHTML=f('title','A. Title',opt.title,200,'chars',3)+opt.bullets.map((b,i)=>f('b'+i,`B. Bullet ${i+1}`,b,500,'chars',3)).join('')+f('desc','C. Description',opt.desc,2000,'chars',7)+f('backend','D. Backend search terms',opt.backend,249,'bytes',3)+'<p class="sm mut">Limits shown are common US defaults; category style guides can be stricter. No competitor brand names in backend terms.</p>';
+ $('#bpEdit').innerHTML=f('title','A. Title',opt.title,200,'chars',3)+opt.bullets.map((b,i)=>f('b'+i,`B. Bullet ${i+1}`,b,254,'chars',3)).join('')+f('desc','C. Description',opt.desc,2000,'chars',7)+f('backend','D. Backend search terms',opt.backend,249,'bytes',3)+'<p class="sm mut">Limits shown are common US defaults; category style guides can be stricter. No competitor brand names in backend terms.</p>';
  document.querySelectorAll('#bpEdit textarea').forEach(t=>{t.addEventListener('input',()=>{sync(t);save()});count(t)});
  $('#kplace').innerHTML='<thead><tr><th>Keyword</th><th>Placement</th><th>In draft?</th></tr></thead>'+KW.slice(0,9).map(k=>`<tr><td>${k[0]}</td><td>${k[8]}</td><td>${inDraft(k[0])?'<span class="tag">Yes</span>':'<span class="tag gr">Not yet</span>'}</td></tr>`).join('');
  renderBuilder();
@@ -1017,7 +1215,7 @@ function renderBp(){
 function inDraft(k){const t=(opt.title+' '+opt.bullets.join(' ')+' '+opt.backend).toLowerCase();return k.split(' ').filter(w=>w.length>2&&!['for','with'].includes(w)).every(w=>t.includes(w))}
 function count(t){const v=t.value,u=t.dataset.unit,n=u==='bytes'?bytes(v):v.length,l=+t.dataset.lim,c=$('#c-'+t.id.slice(2));c.textContent=`${n} / ${l} ${u}`;c.classList.toggle('over',n>l)}
 function sync(t){const id=t.id.slice(2);if(id==='title')opt.title=t.value;else if(id==='desc')opt.desc=t.value;else if(id==='backend')opt.backend=t.value;else opt.bullets[+id.slice(1)]=t.value;count(t);bpScore()}
-function bpScore(){$('#bscore').textContent=`Draft health score ${score(opt).all}/100 (current ${score(CUR).all})`}
+let polT;function bpScore(){$('#bscore').textContent=`Draft health score ${score(opt).all}/100 (current ${score(CUR).all})`;clearTimeout(polT);polT=setTimeout(()=>{try{renderPolicy()}catch(e){}},250)}
 function save(){store.set(optKey(),{title:opt.title,bullets:opt.bullets,desc:opt.desc,backend:opt.backend})}
 const specsText=()=>BUILT?BUILT.specs.map(r=>`${r[0]}: ${r[1]}`).join('\n'):'';const aplusText=()=>BUILT?BUILT.aplus.filter(m=>m.b).map(m=>`${m.h}\n${m.b}`).join('\n\n'):'';const faqText=()=>BUILT?BUILT.faq.map(q=>`Q: ${q[0]}\nA: ${q[1]}`).join('\n\n'):'';
 const fullText=()=>`TITLE\n${opt.title}\n\nBULLET POINTS\n${opt.bullets.map(b=>'• '+b).join('\n')}\n\nPRODUCT DESCRIPTION\n${opt.desc}\n\nBACKEND SEARCH TERMS\n${opt.backend}\n\nITEM DETAILS\n${specsText()}\n\nA+ CONTENT\n${aplusText()}\n\nFAQ\n${faqText()}`;
@@ -1049,8 +1247,10 @@ async function prepDesign(){labLoad();labC=labContent();const S=srcList();labE=a
  apLogo=LAB.logo?await new Promise(r=>{const i=new Image();i.onload=()=>r({img:i,w:i.naturalWidth,h:i.naturalHeight});i.onerror=()=>r(null);i.src=LAB.logo}):null;
  const listing=S.filter(s=>s.kind==='listing');const es=await Promise.all(listing.map(s=>loadImg(s.u)));const{plan}=buildPlan(es,listing);
  for(const p of plan)if(p.v&&p.v.eU&&!p.v.e)p.v.e=await loadImg(p.v.eU);return{plan,listing}}
-function galHTML(id,items){return `<div class="gal" id="${id}-gal"><div class="gthumbs">${items.map((it,i)=>`<button class="gth ${i?'':'on'}" data-gi="${i}" type="button" aria-label="Image ${i+1}">${it.kind==='img'?`<img src="${esc(it.u)}" referrerpolicy="no-referrer" alt="">`:`<canvas></canvas>`}</button>`).join('')}</div><div><div class="gmain" id="${id}-main"></div><div class="gnote">${items.length} image${items.length===1?'':'s'}${id==='opt'?' · click to view':''}</div></div></div>`}
-function showMain(id,items,i){const box=$(`#${id}-main`);if(!box||!items[i])return;const it=items[i];if(it.kind==='img'){box.innerHTML=`<img src="${esc(it.u)}" referrerpolicy="no-referrer" alt="">`}else{box.innerHTML='<canvas></canvas>';drawV(box.querySelector('canvas'),it.v,720)}
+function galHTML(id,items){const ni=items.filter(i=>i.kind!=='vid').length,nv=items.length-ni;return `<div class="gal" id="${id}-gal"><div class="gthumbs">${items.map((it,i)=>`<button class="gth ${i?'':'on'}${it.kind==='vid'?' vth':''}" data-gi="${i}" type="button" aria-label="${it.kind==='vid'?'Video':'Image '+(i+1)}">${it.kind==='img'?`<img src="${esc(it.u)}" referrerpolicy="no-referrer" alt="">`:`<canvas></canvas>`}${it.kind==='vid'?'<span>VIDEO</span>':''}</button>`).join('')}</div><div><div class="gmain" id="${id}-main"></div><div class="gnote">${ni} image${ni===1?'':'s'}${nv?` · ${nv} video`:''}${id==='opt'?' · click to view':''}</div></div></div>`}
+function vidThumb(cv,S){cv.width=cv.height=S;const x=cv.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,S,S);const P=vidPlan(vidLen),h=S*9/16,t=document.createElement('canvas');t.width=S*2;t.height=Math.round(h*2);const tx=t.getContext('2d');tx.textBaseline='alphabetic';vidFrame(tx,t.width,t.height,P,P.S[0].d*.85);x.drawImage(t,0,(S-h)/2,S,h);x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.arc(S/2,S/2,S*.15,0,7);x.fill();x.fillStyle='#111';x.beginPath();x.moveTo(S*.455,S*.42);x.lineTo(S*.455,S*.58);x.lineTo(S*.585,S*.5);x.closePath();x.fill()}
+function playIn(box){box.innerHTML='<canvas class="gvid" width="960" height="540"></canvas><div class="row gvbar"><button type="button" class="cp">Pause</button><span class="sm mut">Product video made by ListGlow · no sound</span></div>';const cv=box.querySelector('canvas'),x=cv.getContext('2d');x.textBaseline='alphabetic';const P=vidPlan(vidLen),btn=box.querySelector('button');let st0=performance.now(),paused=false,pt=0;btn.onclick=()=>{paused=!paused;btn.textContent=paused?'Play':'Pause';if(!paused)st0=performance.now()-pt*1000};const loop=()=>{if(!document.body.contains(cv))return;if(!paused){pt=((performance.now()-st0)/1000)%P.T;vidFrame(x,960,540,P,pt)}requestAnimationFrame(loop)};loop()}
+function showMain(id,items,i){const box=$(`#${id}-main`);if(!box||!items[i])return;const it=items[i];if(it.kind==='vid'){playIn(box)}else if(it.kind==='img'){box.innerHTML=`<img src="${esc(it.u)}" referrerpolicy="no-referrer" alt="">`}else{box.innerHTML='<canvas></canvas>';drawV(box.querySelector('canvas'),it.v,720)}
  document.querySelectorAll(`#${id}-gal .gth`).forEach((b,k)=>b.classList.toggle('on',k===i))}
 function apTxt(as,id,k){const a=as.find(x=>x.id===id);return a&&a.text[k]?a.text[k][1]:''}
 function aplusHTML(as){const three=as.find(a=>a.id==='three'),hl=as.find(a=>a.id==='specs');
@@ -1080,10 +1280,10 @@ let pvSeq=0;
 async function renderPreview(){const box=$('#pv');const seq=++pvSeq;box.className='pv'+(mob?' mob':'')+(pvMode==='opt'?' one':'');box.innerHTML='<p class="mut">Building your preview…</p>';
  const{plan,listing}=await prepDesign();if(seq!==pvSeq)return;const as=apAssets();
  const curItems=(LIVE?LIVE.product.images:listing.map(s=>s.u)).slice(0,9).map(u=>({kind:'img',u}));
- const optItems=plan.filter(q=>q.keep||q.v).map(q=>q.keep?{kind:'img',u:q.u}:{kind:'v',v:q.v});
+ const optItems=[...plan.filter(q=>q.keep||q.v).map(q=>q.keep?{kind:'img',u:q.u}:{kind:'v',v:q.v}),{kind:'vid'}];
  box.innerHTML=(pvMode==='opt'?'':paneHTML('cur',{title:CUR.title,bullets:CUR.bullets,desc:CUR.desc},curItems,false,as))+paneHTML('opt',opt,optItems,true,as);
  const sets={cur:curItems,opt:optItems};
- for(const id of Object.keys(sets)){if(!$(`#${id}-gal`))continue;const its=sets[id];document.querySelectorAll(`#${id}-gal .gth`).forEach((b,i)=>{const c=b.querySelector('canvas');if(c)drawV(c,its[i].v,120);b.addEventListener('click',()=>showMain(id,its,i))});showMain(id,its,0);
+ for(const id of Object.keys(sets)){if(!$(`#${id}-gal`))continue;const its=sets[id];document.querySelectorAll(`#${id}-gal .gth`).forEach((b,i)=>{const c=b.querySelector('canvas');if(c){if(its[i].kind==='vid')vidThumb(c,120);else drawV(c,its[i].v,120)}b.addEventListener('click',()=>showMain(id,its,i))});showMain(id,its,0);
   const sim=$(`#${id}-sim`);if(sim&&its[0]){if(its[0].kind==='img')sim.innerHTML=`<img src="${esc(its[0].u)}" referrerpolicy="no-referrer" alt="">`;else{sim.innerHTML='<canvas></canvas>';drawV(sim.querySelector('canvas'),its[0].v,200)}}}
  box.querySelectorAll('[data-ap]').forEach(cv=>{const[aid,k]=cv.dataset.ap.split('-');const a=as.find(x=>x.id===aid);if(!a||!a.sizes[+k])return;const[w,h]=a.sizes[+k];cv.width=w;cv.height=h;const x=cv.getContext('2d');x.textBaseline='alphabetic';try{a.draw[+k](x,w,h)}catch(err){console.error(err)}});
  $('#pvCopy').addEventListener('click',e=>copy(fullText(),e.target));
@@ -1115,10 +1315,10 @@ const SLOTDEF=[
  {id:'benefits',n:'Benefits',styles:['split','tiles','callouts','splitDark'],rule:'Secondary image. Built from your bullet points: short, readable at phone size.'},
  {id:'size',n:'Size & specs',styles:['dims','table','dimsDark'],rule:'Built from your product details. Check every measurement before using it.'},
  {id:'features',n:'Feature checklist',styles:['check','box','checkDark'],rule:'Built from your bullet points. Only claims that are already in your listing.'},
- {id:'lifestyle',n:'Lifestyle',styles:[],rule:'Needs a real photo of your product in use.'},
+ {id:'lifestyle',n:'Lifestyle',styles:['scene1','scene2','scene3'],rule:'Shows your real product photo in a setting that matches how it\'s used. Props are kept in the background so nobody thinks they\'re included. Your own lifestyle photos rank first when you upload them.'},
  {id:'closeup',n:'Close-up',styles:['zoomC','zoomT','zoomB'],rule:'Zoomed crops of your photo. Sharpest with your original high-resolution upload.'},
  {id:'brand',n:'Brand story',styles:['brand','brandDark'],rule:'Brand name, product and your top benefits. No new claims.'}];
-const STYLE_N={callouts:'Callouts with icons',box:'What\'s in the box',fill80:'80% fill',fill85:'85% fill',fill90:'90% fill',fill85s:'85% fill + soft shadow',fill90s:'90% fill + soft shadow',split:'Split: photo + benefits',orbit:'Callouts around product',tiles:'Headline + icon tiles',splitDark:'Split, dark',dims:'Dimensions',table:'Spec table',dimsDark:'Dimensions, dark',check:'Checklist',badges:'Badges',checkDark:'Checklist, dark',zoomC:'Zoom: centre',zoomT:'Zoom: top',zoomB:'Zoom: bottom',brand:'Brand card',brandDark:'Brand card, dark',photo:'Your photo'};
+const STYLE_N={callouts:'Callouts with icons',box:'What\'s in the box',fill80:'80% fill',fill85:'85% fill',fill90:'90% fill',fill85s:'85% fill + soft shadow',fill90s:'90% fill + soft shadow',split:'Split: photo + benefits',orbit:'Callouts around product',tiles:'Headline + icon tiles',splitDark:'Split, dark',dims:'Dimensions',table:'Spec table',dimsDark:'Dimensions, dark',check:'Checklist',badges:'Badges',checkDark:'Checklist, dark',zoomC:'Zoom: centre',zoomT:'Zoom: top',zoomB:'Zoom: bottom',brand:'Brand card',brandDark:'Brand card, dark',photo:'Your photo',scene1:'Scene, with caption',scene2:'Second scene',scene3:'Scene + benefit'};
 const THEMES=[{bg:'#f1f3ff',ink:'#12131a',acc:'#3a4bff',sub:'#5b5e70',dk:'#12131a',lt:'#cdf560'},{bg:'#eef7e6',ink:'#14200a',acc:'#3f7a1f',sub:'#4f5b45',dk:'#14261a',lt:'#cdeb8b'},{bg:'#fff1ea',ink:'#2a1410',acc:'#d9472a',sub:'#6b4a42',dk:'#2a1410',lt:'#ffb199'},{bg:'#f4f4f4',ink:'#111111',acc:'#111111',sub:'#555555',dk:'#161616',lt:'#e8e8e8'}];
 const themeList=()=>labE&&labE.pal?[themeFrom(labE.pal),...THEMES]:THEMES;
 let labSrc=0,labSlot='main',LAB=null,labVariants=[],labE=null,labC=null;
@@ -1188,11 +1388,11 @@ function arrows(x,S,r,acc){x.strokeStyle=acc;x.fillStyle=acc;x.lineWidth=S*.005;
  const hx=Math.min(S*.84,r.dx+r.dw+S*.05),wy=Math.min(S*.8,r.dy+r.dh+S*.045);ar(hx,r.dy,hx,r.dy+r.dh);ar(r.dx,wy,r.dx+r.dw,wy);return{hx,wy}}
 const zoomCrop=(e,f)=>{const b=(e&&e.an&&e.an.bbox)||{x:.03,y:.03,w:.94,h:.94};const W=e?e.w:1000,H=e?e.h:1000,side=.58*Math.max(b.w*W,b.h*H);const cw=Math.min(1,side/W),ch=Math.min(1,side/H);const cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));return{x:cl(b.x+b.w/2-cw/2,0,1-cw),y:cl(b.y+b.h*f-ch/2,0,1-ch),w:cw,h:ch}};
 function labContent(){const p=LIVE?LIVE.product:null;
- const raw=(p?p.bullets:DEMO.OPT0.bullets).filter(b=>b&&!/^ADD A KEY BENEFIT/.test(b));
+ const ob=(typeof opt!=='undefined'&&opt&&opt.bullets||[]).filter(b=>b&&b.trim());const raw=(ob.length>=3?ob:(p?p.bullets:DEMO.OPT0.bullets)).filter(b=>b&&!/^ADD A KEY BENEFIT/.test(b)&&!POL.guarantee.test(b)).map(b=>b.replace(POL.promo,'').replace(POL.bulletChars,'').replace(/\s{2,}/g,' ').trim());
  const benefits=raw.map(b=>{const m=b.split(/\s[–—-]\s|:\s|\.\s/);let lead=m[0].trim(),detail=m.slice(1).join(' – ').trim();
   if(lead.split(/\s+/).length>6||lead===b.trim()){const w=b.split(/\s+/);lead=w.slice(0,4).join(' ');detail=w.slice(4).join(' ')}
   lead=lead.replace(/[【】\[\]]/g,'');if(lead===lead.toUpperCase())lead=tc(lead.toLowerCase());
-  detail=detail.split(/(?<=[.!])\s/)[0].replace(/[.!]$/,'');if(detail.length>70)detail=detail.slice(0,68).replace(/\s\S*$/,'')+'…';return{lead,detail:cap(detail)}}).slice(0,6);
+  detail=detail.split(/(?<=[.!])\s|;\s/)[0].replace(/[.!;]$/,'');if(detail.length>70)detail=detail.slice(0,70).replace(/\s\S*$/,'').replace(/[,;:–-]\s*$/,'');return{lead,detail:cap(detail)}}).slice(0,6);
  if(!benefits.length)benefits.push({lead:'Add your top benefit',detail:'Your bullets will appear here'});
  const det=p?p.details:[['Capacity','34 fl oz (1 L)'],['Material','18/8 stainless steel'],['Product Dimensions','4.9 x 6.7 x 9.6 inches'],['Item Weight','1.6 pounds']];
  const f=re=>{const r=det.find(x=>re.test(x[0]));return r?r[1]:null};
@@ -1200,7 +1400,62 @@ function labContent(){const p=LIVE?LIVE.product:null;
  const specs=[['Capacity',f(/capacity|volume/i)],['Material',f(/material/i)],['Dimensions',dimT&&dimT.split(';')[0]],['Weight',f(/weight/i)||(dimT&&dimT.split(';')[1])]].filter(r=>r[1]).map(r=>[r[0],String(r[1]).trim().slice(0,40)]);
  const seed=LIVE?LIVE.seed:'french press';
  const FF=deriveFacts();
- return{benefits,specs,dims,brand:(p?p.brand:'BrewNest')||'',headline:tc(seed),title:p?p.title:INS.name,count:FF.count.v,included:FF.included.v,product:FF.product.v}}
+ return{benefits,specs,dims,brand:(p?p.brand:'BrewNest')||'',headline:tc(seed),title:p?p.title:INS.name,count:FF.count.v,included:FF.included.v,product:FF.product.v,uses:(FF.uses&&FF.uses.v)||''}}
+/* ---------- lifestyle scenes: the real product photo placed in an illustrated setting ---------- */
+const SCENE_RE={kitchen:/coffee|tea\b|kitchen|cook|bak(e|ing)|knife|pan\b|pot\b|blender|mug|cup\b|food|spice|kettle|press|brew|plate|bowl|utensil|lunch|grinder|cutting|dish/,
+ outdoor:/camp|hik|outdoor|travel|bottle|tumbler|backpack|tent|garden|beach|picnic|fishing|bike|cycling|car\b|rv\b|flask|cooler|lantern/,
+ desk:/office|desk|laptop|phone|charger|cable|keyboard|mouse|monitor|\bpen\b|notebook|study|work\b|computer|headphone|speaker|usb|tablet|organizer/,
+ bath:/bath|shower|skin|hair|beauty|cosmetic|towel|toilet|soap|serum|cream|razor|tooth|spa\b|massag|lotion|shampoo|makeup/,
+ gym:/gym|fitness|workout|yoga|exercise|sport|protein|shaker|dumbbell|resistance|running|training/,
+ living:/home|decor|pillow|blanket|candle|lamp|vase|rug|living|sofa|bedroom|pet|dog|cat\b/};
+const SCENE_N={kitchen:'Kitchen counter',outdoor:'Outdoors',desk:'Desk',bath:'Bathroom',gym:'Gym',living:'Living room'};
+function sceneOrder(c){const txt=[c.title,c.product,c.uses,c.headline,...(c.benefits||[]).map(b=>b.lead+' '+b.detail)].join(' ').toLowerCase();
+ const sc=Object.keys(SCENE_RE).map(k=>[k,(txt.match(new RegExp(SCENE_RE[k].source,'g'))||[]).length]).sort((a,b)=>b[1]-a[1]);
+ const out=sc.filter(s=>s[1]>0).map(s=>s[0]);['living','kitchen','desk'].forEach(k=>{if(!out.includes(k))out.push(k)});return out}
+function sceneCaption(c,type,i){const uses=String(c.uses||'').split(/\s*,\s*/).filter(Boolean);const u=uses.find(x=>SCENE_RE[type]&&SCENE_RE[type].test(x.toLowerCase()));
+ const b=(c.benefits||[])[i]||(c.benefits||[])[0];return fixAplusText(u?`Ready for ${u.toLowerCase()}`:(b?b.lead:tc(c.headline||'')))}
+function rng(seed){let s=seed%233280||7;return()=>(s=(s*9301+49297)%233280)/233280}
+function softBlur(x,px,fn){x.save();try{x.filter=`blur(${Math.max(1,Math.round(px))}px)`}catch(e){}fn();x.restore()}
+function vgrad(x,x0,y0,w,h,c1,c2){const g=x.createLinearGradient(0,y0,0,y0+h);g.addColorStop(0,c1);g.addColorStop(1,c2);x.fillStyle=g;x.fillRect(x0,y0,w,h)}
+function woodTop(x,y,W,H,c1,c2,u,seed){vgrad(x,0,y,W,H-y,c1,c2);const r=rng(seed||11);x.save();x.globalAlpha=.16;x.strokeStyle='#5a3a1e';x.lineWidth=Math.max(1,u*.0025);
+ for(let i=0;i<26;i++){const yy=y+(H-y)*r();x.beginPath();x.moveTo(0,yy);for(let xx=0;xx<=W;xx+=W/16)x.lineTo(xx,yy+Math.sin(xx/W*6+i)*u*.006);x.stroke()}x.restore();
+ x.fillStyle='rgba(255,255,255,.28)';x.fillRect(0,y,W,Math.max(2,u*.006));x.fillStyle='rgba(0,0,0,.08)';x.fillRect(0,y+u*.006,W,Math.max(2,u*.01))}
+function marbleTop(x,y,W,H,u,seed){vgrad(x,0,y,W,H-y,'#f6f5f2','#e7e5e0');const r=rng(seed||5);x.save();x.globalAlpha=.22;x.strokeStyle='#a9a6a0';
+ for(let i=0;i<9;i++){x.lineWidth=Math.max(1,u*.002*(1+r()*2));x.beginPath();let px=W*r(),py=y;x.moveTo(px,py);while(py<H){const nx=px+(r()-.5)*u*.08,ny=py+u*.09;x.quadraticCurveTo(px+(r()-.5)*u*.05,py+u*.045,nx,ny);px=nx;py=ny}x.stroke()}x.restore();
+ x.fillStyle='rgba(255,255,255,.6)';x.fillRect(0,y,W,Math.max(2,u*.005))}
+function plant(x,cx,base,h,pot){x.fillStyle=pot||'#c9805b';x.beginPath();x.moveTo(cx-h*.2,base-h*.34);x.lineTo(cx+h*.2,base-h*.34);x.lineTo(cx+h*.15,base);x.lineTo(cx-h*.15,base);x.closePath();x.fill();
+ const r=rng(Math.round(cx)+3),greens=['#4f7a43','#5f8f4e','#3f6a3a','#76a05f'];for(let i=0;i<11;i++){const a=-Math.PI/2+(r()-.5)*2.2,L=h*(.45+r()*.4);x.save();x.translate(cx,base-h*.34);x.rotate(a+Math.PI/2);x.fillStyle=greens[i%4];x.beginPath();x.ellipse(0,-L/2,h*.07,L/2,0,0,Math.PI*2);x.fill();x.restore()}}
+function mug(x,cx,base,h,col){const w=h*.8;x.fillStyle=col;rr(x,cx-w/2,base-h,w,h,w*.12);x.fill();x.strokeStyle=col;x.lineWidth=h*.1;x.beginPath();x.arc(cx+w/2,base-h*.55,h*.2,-Math.PI/2,Math.PI/2);x.stroke();x.fillStyle='rgba(0,0,0,.08)';x.fillRect(cx-w/2,base-h*.25,w,h*.06)}
+function books(x,x0,base,h){[['#2e4a6b',.16],['#c8553d',.12],['#e9c46a',.14],['#3d6b5a',.11]].forEach(([c,w],i,a)=>{const off=a.slice(0,i).reduce((s,q)=>s+q[1],0);x.fillStyle=c;x.fillRect(x0+off*h,base-h*(.8+i%2*.15),w*h*.95,h*(.8+i%2*.15))})}
+function contact(x,cx,y,w,h){x.save();x.fillStyle='rgba(0,0,0,.28)';try{x.filter=`blur(${Math.max(2,Math.round(h*.6))}px)`}catch(e){}x.beginPath();x.ellipse(cx,y,w,h,0,0,Math.PI*2);x.fill();x.restore()}
+function placeOn(x,e,cx,bottom,maxW,maxH){if(!e)return prod(x,null,cx-maxW/2,bottom-maxH,maxW,maxH);const b=(e.an&&e.an.bbox)||{x:.03,y:.03,w:.94,h:.94};const ar=(b.w*e.w)/Math.max(1,b.h*e.h);let dh=Math.min(maxH,maxW/ar),dw=dh*ar;
+ contact(x,cx,bottom-dh*.004,dw*.44,Math.max(3,dh*.03));return prod(x,e,cx-dw/2,bottom-dh,dw,dh,{cut:1})}
+const SCENES={
+ kitchen(x,W,H,t,u){vgrad(x,0,0,W,H*.68,'#f1e8dc','#e3d5c3');x.save();x.globalAlpha=.3;x.strokeStyle='#c9b59d';x.lineWidth=Math.max(1,u*.002);const th=H*.05,tw=W*.1;for(let y=H*.34,k=0;y<H*.68;y+=th,k++){x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke();for(let xx=k%2?-tw/2:0;xx<W;xx+=tw){x.beginPath();x.moveTo(xx,y);x.lineTo(xx,y+th);x.stroke()}}x.restore();
+  x.save();x.globalAlpha=.55;const lg=x.createLinearGradient(W*.6,0,W*.9,H*.68);lg.addColorStop(0,'rgba(255,247,226,.95)');lg.addColorStop(1,'rgba(255,247,226,0)');x.fillStyle=lg;x.beginPath();x.moveTo(W*.56,0);x.lineTo(W*.84,0);x.lineTo(W*1.02,H*.68);x.lineTo(W*.72,H*.68);x.closePath();x.fill();x.restore();
+  woodTop(x,H*.68,W,H,'#caa17a','#9f744d',u,17);softBlur(x,u*.006,()=>{plant(x,W*.11,H*.7,u*.26,'#d08b62');mug(x,W*.88,H*.7,u*.1,'#f5f1ea')})},
+ outdoor(x,W,H,t,u){vgrad(x,0,0,W,H*.66,'#9fcdee','#f4eee2');const sg=x.createRadialGradient(W*.8,H*.18,0,W*.8,H*.18,u*.35);sg.addColorStop(0,'rgba(255,244,210,.95)');sg.addColorStop(1,'rgba(255,244,210,0)');x.fillStyle=sg;x.fillRect(0,0,W,H);
+  [['#a9bfd3',.38,.9],['#86a3b8',.46,1.3],['#5d7f6e',.56,1.9]].forEach(([c,yb,f],i)=>{const r=rng(31+i);x.fillStyle=c;x.beginPath();x.moveTo(0,H*.66);let xx=0;x.lineTo(0,H*yb);while(xx<W){xx+=W*(.08+r()*.1);x.lineTo(xx,H*(yb-.06*f*r()));xx+=W*(.06+r()*.08);x.lineTo(Math.min(xx,W),H*yb)}x.lineTo(W,H*.66);x.closePath();x.fill()});
+  softBlur(x,u*.004,()=>{const r=rng(77);x.fillStyle='#2f5140';for(let i=0;i<14;i++){const tx=W*r(),th=u*(.12+r()*.1),tb=H*.66;if(tx>W*.3&&tx<W*.7)continue;x.beginPath();x.moveTo(tx,tb-th);x.lineTo(tx+th*.26,tb);x.lineTo(tx-th*.26,tb);x.closePath();x.fill()}});
+  vgrad(x,0,H*.66,W,H*.06,'#7c9a5e','#6a8a50');const pl=H*.72;woodTop(x,pl,W,H,'#b98a5e','#8c6340',u,29);x.fillStyle='rgba(60,35,15,.35)';for(let i=1;i<4;i++)x.fillRect(0,pl+(H-pl)*i/4,W,Math.max(2,u*.006))},
+ desk(x,W,H,t,u){vgrad(x,0,0,W,H*.66,'#e9edf3','#dce2ea');x.fillStyle='#cfd6df';x.fillRect(W*.06,H*.3,W*.42,H*.014);softBlur(x,u*.006,()=>{books(x,W*.08,H*.3,u*.16);plant(x,W*.4,H*.3,u*.14,'#e9e3d9')});
+  vgrad(x,0,H*.66,W,H*.34,'#efe7dc','#d9cbb8');x.fillStyle='rgba(255,255,255,.5)';x.fillRect(0,H*.66,W,Math.max(2,u*.005));
+  softBlur(x,u*.007,()=>{x.fillStyle='#2b2f36';x.beginPath();x.moveTo(W*.02,H*.66);x.lineTo(W*.05,H*.44);x.lineTo(W*.27,H*.44);x.lineTo(W*.3,H*.66);x.closePath();x.fill();x.fillStyle='#9aa3ad';x.fillRect(W*.0,H*.66,W*.32,H*.018);x.fillStyle='#f4f1ea';rr(x,W*.78,H*.68,W*.18,H*.05,u*.008);x.fill();x.fillStyle=t.acc;x.fillRect(W*.8,H*.695,W*.13,u*.006)})},
+ bath(x,W,H,t,u){vgrad(x,0,0,W,H*.68,'#eeece8','#e2dfda');x.save();x.globalAlpha=.4;x.strokeStyle='#cfcac3';x.lineWidth=Math.max(1,u*.002);for(let i=1;i<6;i++){x.beginPath();x.moveTo(W*i/6,0);x.lineTo(W*i/6,H*.68);x.stroke()}for(let j=1;j<4;j++){x.beginPath();x.moveTo(0,H*.68*j/4);x.lineTo(W,H*.68*j/4);x.stroke()}x.restore();
+  marbleTop(x,H*.68,W,H,u,9);softBlur(x,u*.006,()=>{[['#dfe8e4',0],['#f4ede3',1],['#e5dccf',2]].forEach(([c,i])=>{x.fillStyle=c;rr(x,W*.04,H*.7-u*.05*(i+1),W*.2,u*.05,u*.012);x.fill()});plant(x,W*.9,H*.7,u*.18,'#f2f0ec');x.fillStyle='#ffffff';rr(x,W*.74,H*.7-u*.15,u*.07,u*.15,u*.015);x.fill();x.fillStyle='#c8c4bd';x.fillRect(W*.74+u*.025,H*.7-u*.19,u*.02,u*.045)})},
+ living(x,W,H,t,u){vgrad(x,0,0,W,H*.68,'#ede4d9','#e0d3c3');softBlur(x,u*.012,()=>{x.fillStyle='#b49b80';rr(x,-W*.05,H*.36,W*.6,H*.26,u*.04);x.fill();x.fillStyle='#a58b70';rr(x,-W*.05,H*.48,W*.62,H*.18,u*.04);x.fill();x.fillStyle='#d9c3a0';rr(x,W*.6,H*.12,W*.26,H*.22,u*.01);x.fill();x.fillStyle=t.acc;x.globalAlpha=.6;x.fillRect(W*.63,H*.15,W*.2,H*.16);x.globalAlpha=1;plant(x,W*.92,H*.68,u*.3,'#efe9df')});
+  woodTop(x,H*.68,W,H,'#b88d63','#8f6744',u,41)},
+ gym(x,W,H,t,u){vgrad(x,0,0,W,H*.7,'#dcdcd8','#cfcfcb');const r=rng(5);x.fillStyle='rgba(0,0,0,.05)';for(let i=0;i<220;i++)x.fillRect(W*r(),H*.7*r(),u*.004,u*.004);
+  vgrad(x,0,H*.7,W,H*.3,'#3a3d42','#26282c');softBlur(x,u*.006,()=>{x.fillStyle='#1d1f23';x.fillRect(W*.06,H*.66,W*.2,u*.02);[W*.06,W*.24].forEach(px=>{rr(x,px-u*.02,H*.6,u*.06,u*.14,u*.01);x.fill()});x.fillStyle=t.acc;x.beginPath();x.ellipse(W*.86,H*.66,u*.07,u*.07,0,0,Math.PI*2);x.fill();x.fillRect(W*.86-u*.07,H*.66-u*.07,u*.14,u*.07)})}};
+function drawScene(x,W,H,t,c,e,type,o={}){const u=Math.min(W,H);(SCENES[type]||SCENES.living)(x,W,H,t,u);
+ const surf={outdoor:.84,gym:.86}[type]||.86;const third=o.layout==='third';const cx=third?W*.66:W*.5;
+ placeOn(x,e,cx,H*surf,third?W*.44:W*.52,H*(third?.62:.6));
+ if(o.caption){x.save();const px=u*.052;x.font=F(700,px,1);const lines=[];{const w=o.caption.split(' ');let ln='';w.forEach(wd=>{const tt=ln?ln+' '+wd:wd;if(x.measureText(tt).width>(third?W*.36:W*.78)&&ln){lines.push(ln);ln=wd}else ln=tt});if(ln)lines.push(ln)}
+  const sub=o.sub?fit(o.sub,90):'';const maxW=third?W*.36:W*.6;let sw=0,sl=1;if(sub){x.font=F(500,px*.55);sw=x.measureText(sub).width;if(sw>maxW){sl=2;sw=maxW}x.font=F(700,px,1)}
+  const bw=Math.max(...lines.map(l=>x.measureText(l).width),sw)+px*1.2,bh=lines.length*px*1.2+px*.8+(sub?px*.75*sl+px*.3:0);const bx=W*.05,by=third?H*.34-bh/2:H*.05;
+  x.fillStyle='rgba(255,255,255,.86)';rr(x,bx,by,bw,bh,px*.4);x.fill();x.fillStyle=t.acc;x.fillRect(bx,by,px*.16,bh);
+  x.fillStyle=t.ink;lines.forEach((l,i)=>x.fillText(l,bx+px*.6,by+px*1.1+i*px*1.2));if(sub){x.fillStyle=t.sub;x.font=F(500,px*.55);wrapT(x,sub,bx+px*.6,by+px*1.1+lines.length*px*1.2,third?W*.36:W*.6,px*.7,2)}x.restore()}}
+
 /* variant styles: (ctx, size, theme, content, image) */
 const LS={
  fill85:(x,S,t,c,e)=>{bg(x,S,'#fff');prod(x,e,S*.075,S*.075,S*.85,S*.85)},
@@ -1243,11 +1498,14 @@ const LS={
   x.fillStyle=acc;x.font=F(700,S*.032);x.fillText('MEET',S*.06,S*.22);x.fillStyle=ink;x.font=F(700,S*.088,1);const h=wrapT(x,c.brand||'Your brand',S*.06,S*.32,S*.42,S*.095,2);x.fillStyle=sub;x.font=F(500,S*.038);const h2=wrapT(x,c.headline,S*.06,S*.32+h+S*.02,S*.4,S*.046,2);
   let y=S*.32+h+h2+S*.1;c.benefits.slice(0,3).forEach(b=>{badge(x,iconFor(b.lead+' '+b.detail),S*.095,y-S*.014,S*.036,acc,dk?(t.dk||'#12131a'):'#fff');x.fillStyle=ink;x.font=F(700,S*.036);y+=Math.max(S*.1,wrapT(x,b.lead,S*.15,y,S*.32,S*.042,3)+S*.05)})},
  brandDark:(x,S,t,c,e)=>LS.brand(x,S,t,c,e,1),
- photo:(x,S,t,c,e)=>{bg(x,S,'#fff');prod(x,e,0,0,S,S,{cover:1,crop:{x:0,y:0,w:1,h:1}})}};
+ photo:(x,S,t,c,e)=>{bg(x,S,'#fff');prod(x,e,0,0,S,S,{cover:1,crop:{x:0,y:0,w:1,h:1}})},
+ scene1:(x,S,t,c,e)=>{const k=sceneOrder(c)[0];drawScene(x,S,S,t,c,e,k,{caption:sceneCaption(c,k,0)})},
+ scene2:(x,S,t,c,e)=>{const k=sceneOrder(c)[1];drawScene(x,S,S,t,c,e,k,{caption:sceneCaption(c,k,1)})},
+ scene3:(x,S,t,c,e)=>{const k=sceneOrder(c)[0],b=(c.benefits||[])[0]||{};drawScene(x,S,S,t,c,e,k,{layout:'third',caption:fixAplusText(b.lead||tc(c.headline)),sub:b.detail})}};
 function drawV(cv,v,size){cv.width=cv.height=size;const x=cv.getContext('2d');x.textBaseline='alphabetic';try{LS[v.style](x,size,v.theme,labC,v.e||labE)}catch(err){bg(x,size,'#fff');x.fillStyle='#c00';x.font=F(600,size*.04);x.fillText('Could not draw',size*.1,size*.5);console.error(err)}}
 function preScore(slot,style,c,e){let s=80,why=[];
  if(slot==='main'){const f={fill85:85,fill90:90,fill85s:85,fill90s:90}[style];s=94-Math.abs(88-f)*1.2+(/s$/.test(style)?2:0);why.push(`${f}% fill`);if(e&&e.an&&e.an.white<.9){s-=35;why.push('photo isn\'t on white')}if(e&&e.w<1000){s-=10;why.push('source under 1000 px')}}
- else if(slot==='lifestyle'){s=75}
+ else if(slot==='lifestyle'){if(style==='photo'){s=90;why.push('your real photo')}else{s={scene1:80,scene2:76,scene3:78}[style]||75;why.push('illustrated scene');if(!e||!e.cut){s-=6;why.push('upload an original for a clean cut-out')}}}
  else{const bs=c.benefits.slice(0,style==='tiles'?3:4),words=bs.reduce((a,b)=>a+b.lead.split(/\s+/).length,0);s=90-Math.max(0,words-12)*1.5;if(/Dark/.test(style)){s+=2;why.push('high contrast')}if(style==='callouts'){s-=3;why.push('busier layout')}if(style==='box'){s+=1;why.push('answers what\'s included')}if(style==='tiles'){s+=1;why.push('3 short points')}
   if((slot==='size')&&!c.dims){s-=15;why.push('no dimensions found')}if(slot==='closeup'&&e&&e.w<1500){s-=8;why.push('upload a sharper photo')}}
  return{s:Math.max(30,Math.min(97,Math.round(s))),why}}
@@ -1258,7 +1516,7 @@ function renderImages(){labLoad();const S=srcList();if(labSrc>=S.length)labSrc=0
  $('#imgsrc').textContent=LIVE?'Detected from your listing. Tap the photo ListGlow should design with (a clean shot on white works best). Upload your original photos for sharper, downloadable results.':'Sample product with drawn stand-ins. Clip a real listing to design with your own photos.';
  $('#srcs').innerHTML=S.map((s,i)=>`<button class="src ${i===labSrc?'on':''}" data-src="${i}" type="button"><div class="th"><img src="${esc(s.u)}" alt="" referrerpolicy="no-referrer"></div><b class="sm" style="display:block;margin-top:6px">${s.kind==='upload'?'Your upload':i===0?'Main image':'Image '+(i+1)}${i===labSrc?' · designing with this':''}</b><ul id="chk${i}"><li class="u">Checking…</li></ul></button>`).join('')+`<label class="upl" for="upl"><span><b>+ Upload photos</b><br><span class="sm">Your originals: sharper and downloadable</span></span></label>`;
  S.forEach((s,i)=>loadImg(s.u).then(e=>{const el=$('#chk'+i);if(el)el.innerHTML=checksHtml(e,i,s.kind)}));
- renderSlotbar();renderSlot();renderCompliance();
+ renderSlotbar();renderSlot();renderCompliance();renderVideo();
  $('#abrules').innerHTML=['ListGlow designs variants from your real photo and listing text, then scores them (an estimate based on Amazon\'s rules and readability).','The quick preference test ranks variants by who would click. Pass your phone around. It\'s a small sample, so treat it as a first filter.','The live test runs on real shoppers in Amazon\'s Manage Your Experiments (Brand Registry, enough traffic). Amazon recommends 8–10 weeks. Only the main image can be split-tested there.','Other slots use a before/after test: note sessions and units for the same length of time before and after the change. Weaker evidence, but still useful.','When a result reaches 95% confidence, ListGlow marks the winner automatically, makes it the new control and suggests the next challenger.'].map(x=>`<li style="margin-bottom:8px">${x}</li>`).join('')}
 function checksHtml(e,i,kind){if(!e)return'<li class="x">✗ Couldn\'t load this image here</li>';const L=[];
  L.push(e.w>=1000?`<li class="y">✓ ${e.w}×${e.h}px, zoom works</li>`:`<li class="x">✗ ${e.w}×${e.h}px, under 1000px</li>`);
@@ -1269,11 +1527,11 @@ function renderSlotbar(){const n=LIVE?LIVE.product.images.length:4;$('#slotbar')
 async function renderSlot(){const def=SLOTDEF.find(s=>s.id===labSlot),box=$('#slotview');const S=srcList();
  labC=labContent();labE=await loadImg(S[labSrc]?S[labSrc].u:'');try{await document.fonts.ready}catch(err){}
  const gen=LAB.gen[def.id]||0;
- if(def.id==='lifestyle'){const ups=(LAB.uploads||[]);labVariants=await Promise.all(ups.map(async(u,i)=>({id:`lifestyle:photo:${i}`,style:'photo',name:`Your photo ${i+1}`,theme:THEMES[0],e:await loadImg(u),pre:{s:75,why:['your photo']}})));}
+ if(def.id==='lifestyle'){const ups=(LAB.uploads||[]);labVariants=[...await Promise.all(ups.map(async(u,i)=>({id:`lifestyle:photo:${i}`,style:'photo',name:`Your photo ${i+1}`,theme:THEMES[0],e:await loadImg(u),pre:{s:90,why:['your real photo']}}))),...slotVariants(def,gen).map(v=>({...v,name:`${v.name}: ${SCENE_N[sceneOrder(labC)[v.style==='scene2'?1:0]]}`}))];}
  else labVariants=def.styles.map((sty,i)=>({id:`${def.id}:${sty}:${gen}`,style:sty,name:STYLE_N[sty],theme:themeList()[gen%themeList().length],pre:preScore(def.id,sty,labC,labE)}));
  const ranked=rankV(def.id),leadId=ranked[0]&&ranked[0].id,ctl=LAB.control[def.id];
  const votes=labVariants.reduce((a,v)=>a+eloOf(def.id,v.id).n,0);
- let head=`<div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:12px"><div style="max-width:62ch"><h3 style="margin:0 0 4px">${def.n}: ${labVariants.length} variant${labVariants.length===1?'':'s'}</h3><p class="sm mut" style="margin:0">${def.rule}${votes?` · ${votes} preference votes so far`:''}</p></div><div class="row">${labVariants.length>1?'<button class="cp pri" id="ptgo" type="button">Quick preference test</button>':''}${def.id!=='lifestyle'?'<button class="cp" id="regen" type="button">Generate new versions</button>':''}</div></div>`;
+ let head=`<div class="row" style="justify-content:space-between;align-items:flex-start;margin-bottom:12px"><div style="max-width:62ch"><h3 style="margin:0 0 4px">${def.n}: ${labVariants.length} variant${labVariants.length===1?'':'s'}</h3><p class="sm mut" style="margin:0">${def.rule}${votes?` · ${votes} preference votes so far`:''}</p>${PERF[def.id]?`<p class="sm" style="margin:4px 0 0"><b>Why it helps:</b> ${esc(PERF[def.id])}</p>`:''}</div><div class="row">${labVariants.length>1?'<button class="cp pri" id="ptgo" type="button">Quick preference test</button>':''}${def.id!=='lifestyle'?'<button class="cp" id="regen" type="button">Generate new versions</button>':''}</div></div>`;
  if(def.id==='lifestyle'&&!labVariants.length){box.innerHTML=head+`<div class="card"><p style="margin-top:0">A lifestyle image has to show your real product in use. ListGlow won't invent a photo of your product, because Amazon requires images to show the actual item. Upload 2–4 photos and ListGlow will test them against each other.</p><div class="row"><label class="btn pri" for="upl" style="cursor:pointer">Upload lifestyle photos</label><button class="cp" id="lsprompt" type="button">Copy a brief for a photographer or AI editing tool</button></div></div>`;
   $('#lsprompt').onclick=()=>copy(`Lifestyle photo brief: ${labC.title}\nShow the real product in use by the target customer, in a bright, natural setting. Product clearly visible, in focus, about a third of the frame. No text or logos added. Key benefits to show: ${labC.benefits.slice(0,3).map(b=>b.lead).join(', ')}.`);renderAB();return}
  box.innerHTML=head+`<div class="vgrid">${ranked.map((v,i)=>`<div class="card vcard ${v.id===leadId?'lead':''}"><canvas id="vc${i}" width="10" height="10" aria-label="${esc(v.name)}"></canvas><div class="meta"><b>${v.id===ctl?'<span class="vbadge ctl">Control</span> ':v.id===leadId?'<span class="vbadge">Leader</span> ':''}${esc(v.name)}</b><span class="tag ${v.pre.s<60?'bad':''}" title="${esc(v.pre.why.join(', '))}">${v.pre.s}</span></div><div class="sm mut" style="min-height:1.4em">${eloOf(def.id,v.id).n?`${eloOf(def.id,v.id).n} votes · rating ${Math.round(eloOf(def.id,v.id).r)}`:esc(v.pre.why.join(' · ')||'Pre-test score')}</div><div class="acts" style="margin-top:8px"><button class="cp" data-dl="${v.id}" type="button">Download</button><button class="cp" data-setb="${v.id}" type="button">Test this</button></div></div>`).join('')}</div>`;

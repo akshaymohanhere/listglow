@@ -9,6 +9,8 @@ Amazon listing audit and organic growth tool for US, UK and Canada sellers. Past
 - **Free:** paste an Amazon link, then use the ListGlow Clipper bookmark on the Amazon page to bring in the real listing and competitors. See [SETUP.md](SETUP.md).
 - **Paid (optional):** connect the worker for automatic data, search volumes and ranks.
 - With neither, the app shows a sample product.
+- Drafts are checked against Amazon's title, bullet point, description and search term rules, with an automatic fix.
+- Product Image Studio makes the full image set (including lifestyle scenes from the real product photo), A+ Content, Brand Story and a 1080p MP4 product video, all in the browser.
 - Accounts and plans are still stored in each visitor's browser. No payments are taken and nothing is published to Amazon.
 
 ## Run it
