@@ -59,11 +59,11 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 .pub{display:none}.pub.on{display:block}#app{display:none}#app.on{display:grid}
 #site,#auth,#onb{color-scheme:light;--bg:#f6f6fb;--card:#fff;--ink:#12131a;--mut:#5b5e70;--line:#e4e5ef;--tl:#3a4bff;--tlbg:#eceeff;background:var(--bg);color:var(--ink)}
 .wrap{max-width:1180px;margin:0 auto}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(5vw,16px);background:rgba(43,58,240,.92);backdrop-filter:blur(10px);color:#fff;position:sticky;top:0;z-index:6;border-bottom:1px solid rgba(255,255,255,.14)}
-.top .brand{color:#fff;padding:0}.top nav{display:flex;gap:2px;align-items:center}.top nav a{color:#dfe3ff;text-decoration:none;padding:10px 12px;border-radius:99px;font-weight:500;white-space:nowrap}.top nav a:not(.btn):hover{color:#fff;background:rgba(255,255,255,.1)}
+#site .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(5vw,16px);background:rgba(43,58,240,.92);backdrop-filter:blur(10px);color:#fff;position:sticky;top:0;z-index:6;border-bottom:1px solid rgba(255,255,255,.14)}
+#site .top .brand{color:#fff;padding:0}#site .top nav{display:flex;gap:2px;align-items:center}#site .top nav a{color:#dfe3ff;text-decoration:none;padding:10px 12px;border-radius:99px;font-weight:500;white-space:nowrap}#site .top nav a:not(.btn):hover{color:#fff;background:rgba(255,255,255,.1)}
 a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:99px;font-weight:700;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:#fff;white-space:nowrap;transition:transform .15s,box-shadow .15s}
 a.btn.pri{background:var(--co);color:#fff;border-color:var(--co);box-shadow:0 6px 18px rgba(58,75,255,.3)}a.btn:hover{transform:translateY(-1px)}
-.top a.btn.pri,.cta a.btn,.plan.hl a.btn{background:var(--li);color:var(--k);border-color:var(--li);box-shadow:0 6px 20px rgba(205,245,96,.35)}
+#site .top a.btn.pri,.cta a.btn,.plan.hl a.btn{background:var(--li);color:var(--k);border-color:var(--li);box-shadow:0 6px 20px rgba(205,245,96,.35)}
 .hero2{background:var(--co);color:#fff;padding:clamp(44px,7vw,100px) max(5vw,16px) clamp(64px,8vw,120px);position:relative;overflow:hidden;isolation:isolate}
 .hero2::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 70% 40%,#000 20%,transparent 75%)}
 .hero2::after{content:"";position:absolute;width:520px;height:520px;right:-120px;top:-160px;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(205,245,96,.45),transparent);filter:blur(10px)}
@@ -104,7 +104,7 @@ a.btn.pri{background:var(--co);color:#fff;border-color:var(--co);box-shadow:0 6p
 .faq details{border-bottom:1px solid var(--line);padding:18px 0}.faq summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:12px}.faq summary::after{content:"+";font-size:24px;line-height:.9;color:var(--co);transition:transform .2s}.faq details[open] summary::after{transform:rotate(45deg)}.faq p{margin:10px 0 0;color:var(--mut)}
 .cta{background:var(--co);color:#fff;border-radius:28px;padding:clamp(32px,6vw,72px);text-align:center;position:relative;overflow:hidden;isolation:isolate}.cta::after{content:"";position:absolute;width:420px;height:420px;right:-120px;top:-180px;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(205,245,96,.4),transparent)}.cta h2{color:#fff}.cta p{color:#d4d9ff;font-size:18px}
 .foot{padding:28px max(5vw,16px);font-size:14px;color:var(--mut);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
-@media(max-width:860px){.hero2 .in{grid-template-columns:1fr}.top nav .hm{display:none}.sticker{width:86px;height:86px;font-size:11px}.sticker b{font-size:21px}}
+@media(max-width:860px){.hero2 .in{grid-template-columns:1fr}#site .top nav .hm{display:none}.sticker{width:86px;height:86px;font-size:11px}.sticker b{font-size:21px}}
 @media(max-width:900px){#app.on{display:block}}
 </style>
 <div class="pub" id="site">
@@ -187,7 +187,7 @@ a.btn.pri{background:var(--co);color:#fff;border-color:var(--co);box-shadow:0 6p
   <div class="sprod" id="sprod"></div>
 </nav>
 <main class="main">
-<div class="ctx"><a class="pchip" id="ctxline" href="#products" style="color:inherit;text-decoration:none"></a><div class="row" style="gap:8px"><span class="demo">Demo · sample data</span><span class="tag" id="planb"></span><a class="btn pri" id="upg" href="#account">Upgrade</a><a class="av" id="av" href="#account" aria-label="Account"></a></div></div>
+<div class="ctx"><a class="pchip" id="ctxline" href="#products" style="color:inherit;text-decoration:none"></a><div class="row" style="gap:8px"><span class="demo" id="modepill">Demo · sample data</span><span class="tag" id="planb"></span><a class="btn pri" id="upg" href="#account">Upgrade</a><a class="av" id="av" href="#account" aria-label="Account"></a></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <!-- OVERVIEW -->
@@ -243,7 +243,7 @@ a.btn.pri{background:var(--co);color:#fff;border-color:var(--co);box-shadow:0 6p
 <style>.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:12px 0}.chips button{flex:none;min-height:38px;border-radius:99px}.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}</style>
 <section class="view" id="v-keywords">
   <h1>Keyword Intelligence</h1>
-  <p class="mut">Volumes, competition and ranks below are <b>sample estimates</b>. In the real app they come from DataForSEO Amazon Labs (paid). Without it, those columns show “Unavailable”, never invented numbers.</p>
+  <p class="mut" id="kwintro"></p>
   <div class="chips" id="kchips"></div>
   <div class="card scroll"><table class="stack" id="ktable"></table></div>
 </section>
@@ -260,7 +260,7 @@ a.btn.pri{background:var(--co);color:#fff;border-color:var(--co);box-shadow:0 6p
 <style>.fld{margin-bottom:18px}.fld .row{justify-content:space-between;margin-bottom:6px}.cnt{font-size:13px;color:var(--mut);white-space:nowrap}.cnt.over{color:var(--cl);font-weight:600}.cp{min-height:36px;padding:0 12px;font-size:14px}</style>
 <section class="view" id="v-blueprint">
   <h1>AI Listing Blueprint</h1>
-  <div class="row" style="margin-bottom:14px"><span class="tag">Draft, not published</span><span class="mut sm" id="bscore"></span><button class="cp" id="copyAll">Copy entire listing</button><button class="cp" id="resetBp">Reset draft</button></div>
+  <div class="row" style="margin-bottom:14px"><span class="tag">Draft, not published</span><span class="mut sm" id="bscore"></span><button class="cp" id="copyAll">Copy entire listing</button><button class="cp" id="resetBp">Reset draft</button><button class="cp pri" id="aiRw" hidden>Rewrite with AI</button></div>
   <div class="grid g2">
     <div class="card" id="bpEdit"></div>
     <div>
@@ -317,7 +317,7 @@ h2 .tag{vertical-align:middle;margin-left:6px}
   <p class="mut" style="max-width:68ch">Pulls the images already on your listing, audits each one, suggests a better version, then proves it with A/B tests, round after round, before you keep it.</p>
   <div class="steps"><span><b>1</b> Fetch</span><span><b>2</b> Audit</span><span><b>3</b> Suggest a variant</span><span><b>4</b> A/B test in rounds</span><span><b>5</b> Keep the winner</span></div>
   <h2>Your current images <span class="tag gr" id="ifrom"></span></h2>
-  <p class="sm mut">The live app gets these from the SP-API Catalog Items images for the ASIN. The demo uses drawn stand-ins.</p>
+  <p class="sm mut" id="imgsrc"></p>
   <div class="ig" id="iaudit" style="margin-bottom:30px"></div>
   <div data-pro>
   <h2>A/B testing roadmap <span class="tag gr">Sample results</span></h2>
@@ -382,9 +382,13 @@ h2 .tag{vertical-align:middle;margin-left:6px}
 <!-- SETUP -->
 <section class="view" id="v-setup">
   <h1>Setup</h1>
+  <form class="card" id="apiform" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Live data connection</h3><span class="tag gr" id="apistat">Not connected</span></div>
+    <p class="sm mut">Your ListGlow API server (the Cloudflare Worker) fetches real Amazon data from DataForSEO. Paste its URL and access key. They're saved in this browser only.</p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))"><label>API server URL<input id="apiurl" placeholder="https://listglow-api.yourname.workers.dev" autocomplete="off" spellcheck="false"></label><label>Access key<input id="apikey" type="password" autocomplete="off" spellcheck="false"></label></div>
+    <p class="err" id="apierr" style="margin-top:8px"></p><div class="row"><button class="pri">Save and test</button><button type="button" id="apiclear">Disconnect</button></div></form>
   <div class="grid g2">
     <div class="card"><h3>Works free, without keys</h3><ul><li>ASIN validation, listing audit and health score</li><li>Blueprint editor, before/after previews, copy & export</li><li>Image audit, variant briefs and the A/B result checker</li><li>Manual rank tracking (SQLite)</li></ul></div>
-    <div class="card"><h3>Needs paid services</h3><ul><li><b>Product data</b>: Amazon SP-API (your seller account) or a licensed data API</li><li><b>Search volume, live ranks</b>: DataForSEO Amazon Labs</li><li><b>AI copy</b>: an LLM API key (otherwise template-based drafts)</li><li><b>Listing images</b>: SP-API Catalog Items</li><li><b>A/B tests</b>: Manage Your Experiments (free, but needs Brand Registry and enough traffic). Results entered or imported.</li></ul><p class="sm mut">Keys live in the server's <code>.env</code>, never in the browser.</p></div>
+    <div class="card"><h3>Needs paid services</h3><ul><li><b>Product data</b>: DataForSEO via your ListGlow API worker (pay as you go)</li><li><b>Search volume, live ranks</b>: DataForSEO Amazon Labs</li><li><b>AI copy</b>: an LLM API key (otherwise template-based drafts)</li><li><b>Listing images</b>: SP-API Catalog Items</li><li><b>A/B tests</b>: Manage Your Experiments (free, but needs Brand Registry and enough traffic). Results entered or imported.</li></ul><p class="sm mut">Keys live in the server's <code>.env</code>, never in the browser.</p></div>
   </div>
 </section>
 </main></div>
@@ -425,10 +429,10 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 const MK={us:{n:'Amazon.com (US)',d:'amazon.com',c:'$',p:'29.99',f:1},uk:{n:'Amazon.co.uk (UK)',d:'amazon.co.uk',c:'£',p:'24.99',f:.27},ca:{n:'Amazon.ca (Canada)',d:'amazon.ca',c:'CA$',p:'39.99',f:.13}};
 const st={asin:'B0DEMO7K3P',mk:'us'};
 
-const CUR={title:'BrewNest French Press Coffee Maker',brand:'BrewNest',rating:4.3,reviews:1284,images:4,
+let CUR={title:'BrewNest French Press Coffee Maker',brand:'BrewNest',rating:4.3,reviews:1284,images:4,
  bullets:['Makes great coffee','Stainless steel','Easy to clean','Good gift','34 oz'],
  desc:'The BrewNest French press makes coffee. Great for home.'};
-const OPT0={title:'BrewNest French Press Coffee Maker 34 oz – Double Wall Insulated Stainless Steel Coffee Press with 4-Level Filtration, Dishwasher Safe – Silver',
+let OPT0={title:'BrewNest French Press Coffee Maker 34 oz – Double Wall Insulated Stainless Steel Coffee Press with 4-Level Filtration, Dishwasher Safe – Silver',
  bullets:['KEEPS COFFEE HOT LONGER – Double wall insulated stainless steel holds heat better than single-wall glass presses, so your second cup is still warm.',
  'CLEANER CUP, LESS SEDIMENT – A 4-level mesh filtration system traps fine grounds for a smooth, full-bodied brew without paper filters.',
  'EASY TO CLEAN – The plunger and filter come apart by hand and all parts are dishwasher safe. 18/8 stainless steel resists rust and stains.',
@@ -436,10 +440,11 @@ const OPT0={title:'BrewNest French Press Coffee Maker 34 oz – Double Wall Insu
  'BUILT TO TRAVEL – No glass to crack, so it works for camping, cabins and RV trips. Also brews loose leaf tea and cold brew concentrate.'],
  desc:'Great coffee shouldn\'t need a machine. The BrewNest 34 oz French press uses full immersion brewing to bring out the natural oils and body that drip makers leave behind.\n\nIts double wall stainless steel body keeps coffee hot longer and won\'t shatter like glass, and the 4-level filter keeps grounds out of your cup. Every part is dishwasher safe.\n\nWhat\'s in the box: 1 x 34 oz French press with plunger and filter assembly.',
  backend:'cafetiere plunger coffee pot camping cold brew loose leaf tea maker manual brewer portable large 8 cup metal travel rv office',images:7};
+const optKey=()=>LIVE?`as-opt-${st.mk}-${st.asin}`:'as-opt';
 let opt=Object.assign(structuredClone(OPT0),store.get('as-opt')||{});
 
-const PK=['french press','coffee maker','stainless steel','insulated','34 oz','coffee press','double wall','dishwasher safe'];
-const hits=t=>{t=t.toLowerCase();return PK.filter(k=>t.includes(k)).length};
+let PK=['french press','coffee maker','stainless steel','insulated','34 oz','coffee press','double wall','dishwasher safe'];
+const hits=t=>PK.filter(k=>covers(k,t)).length;
 function score(l){
  let T=Math.round(Math.min(1,l.title.length/130)*50+Math.min(4,hits(l.title))*12.5);if(l.title.length>200)T-=30;
  const bl=l.bullets.filter(b=>b.trim()),avg=bl.reduce((a,b)=>a+b.length,0)/(bl.length||1);
@@ -451,12 +456,113 @@ function score(l){
  return{all:Math.round(p.Title*.25+B*.25+D*.15+I*.2+R*.15),p};
 }
 
-const KW=[['french press','Primary',165000,98,'Commercial','High',62,38,'Title (first words)'],['french press coffee maker','Primary',74000,97,'Transactional','High',71,52,'Title'],['coffee press','Secondary',33100,96,'Commercial','Medium',79,61,'Bullet 4'],['stainless steel french press','Secondary',22000,95,'Transactional','Medium',84,null,'Title'],['insulated french press','Secondary',9900,92,'Transactional','Low',88,null,'Title + bullet 1'],['double wall french press','High-intent',5400,93,'Transactional','Low',87,null,'Title'],['large french press 34 oz','Long-tail',4400,94,'Transactional','Low',86,null,'Title'],['french press dishwasher safe','Long-tail',2900,88,'Transactional','Low',81,null,'Bullet 3'],['french press gift for coffee lovers','High-intent',1900,80,'Transactional','Low',74,null,'A+ / backend'],['cold brew coffee maker','Competitor',60500,64,'Commercial','High',41,null,'Backend only'],['camping coffee maker','Missed',12100,70,'Commercial','Medium',66,null,'Bullet 5'],['cafetiere','Missed',8100,93,'Commercial','Low',83,null,'Backend'],['loose leaf tea maker','Missed',6600,58,'Commercial','Medium',52,null,'Bullet 5 + backend']];
-const COMP=[{n:'Your listing',t:CUR.title,p:29.99,r:4.3,rv:1284,img:4,bl:5,ap:'No',cov:31,q:46,pos:'Generic “coffee maker”'},
+let KW=[['french press','Primary',165000,98,'Commercial','High',62,38,'Title (first words)'],['french press coffee maker','Primary',74000,97,'Transactional','High',71,52,'Title'],['coffee press','Secondary',33100,96,'Commercial','Medium',79,61,'Bullet 4'],['stainless steel french press','Secondary',22000,95,'Transactional','Medium',84,null,'Title'],['insulated french press','Secondary',9900,92,'Transactional','Low',88,null,'Title + bullet 1'],['double wall french press','High-intent',5400,93,'Transactional','Low',87,null,'Title'],['large french press 34 oz','Long-tail',4400,94,'Transactional','Low',86,null,'Title'],['french press dishwasher safe','Long-tail',2900,88,'Transactional','Low',81,null,'Bullet 3'],['french press gift for coffee lovers','High-intent',1900,80,'Transactional','Low',74,null,'A+ / backend'],['cold brew coffee maker','Competitor',60500,64,'Commercial','High',41,null,'Backend only'],['camping coffee maker','Missed',12100,70,'Commercial','Medium',66,null,'Bullet 5'],['cafetiere','Missed',8100,93,'Commercial','Low',83,null,'Backend'],['loose leaf tea maker','Missed',6600,58,'Commercial','Medium',52,null,'Bullet 5 + backend']];
+let COMP=[{n:'Your listing',t:CUR.title,p:29.99,r:4.3,rv:1284,img:4,bl:5,ap:'No',cov:31,q:46,pos:'Generic “coffee maker”'},
  {n:'Copperleaf 34 oz',t:'Copperleaf French Press 34 oz Insulated Stainless Steel Coffee Maker, Double Filter',p:34.99,r:4.6,rv:8912,img:7,bl:5,ap:'Yes',cov:69,q:81,pos:'Heat retention'},
  {n:'Kettlewise Glass',t:'Kettlewise French Press Coffee Maker Borosilicate Glass 34 oz with Spare Filters',p:22.99,r:4.4,rv:21450,img:6,bl:5,ap:'Yes',cov:58,q:74,pos:'Value + spares'},
  {n:'NorthBrew 40 oz',t:'NorthBrew Insulated French Press 40 oz Camping Coffee Press, Unbreakable, Travel',p:39.95,r:4.7,rv:3120,img:7,bl:5,ap:'Yes',cov:62,q:78,pos:'Outdoor / unbreakable'}];
 let comps=[];
+const DEMO_INS={name:'BrewNest French Press 34 oz',brand:'BrewNest',cat:'Home &amp; Kitchen › Coffee Makers',priceText:null,ovTitle:null,ovSub:null,topfix:['<b>Rewrite the title.</b> It is 34 characters and misses “stainless steel”, “insulated” and “34 oz”, which are your highest-opportunity terms.','<b>Replace the bullets.</b> Each is 2–4 words. Shoppers and search get no benefits, specs or use cases.','<b>Fill all 7 image slots.</b> You have 4. Add a benefits infographic, lifestyle and dimensions image.'],ovComp:['All three use 6–7 images and A+ Content. You use 4 and none.','Copperleaf and NorthBrew lead with “insulated”. You don\'t say it anywhere.','NorthBrew owns “camping / unbreakable”. Your steel body qualifies too, but you never mention it.'],rows:()=>{const m=MK[st.mk];return [['Title',CUR.title,'v'],['Brand',CUR.brand,'v'],['Price',m.c+m.p,'v'],['Rating',CUR.rating+' ★','v'],['Reviews',CUR.reviews.toLocaleString(),'v'],['Category','Home & Kitchen › Coffee Makers › French Presses','v'],['Images','4','v'],['Variations','Size: 12 oz, 34 oz · Colour: Silver, Black','v'],['Specs','34 fl oz · 18/8 stainless · 4-level mesh · 9.6 in tall','v'],['Backend search terms','Not publicly visible. Enter in Seller Central.','u'],['Best Sellers Rank','Unavailable in demo','u'],['Monthly sales','~600 / month','e']]},audit:[['bad','Title too short','34 of ~200 characters used; only 2 of 8 core terms present.'],['bad','Bullets lack substance','Average 12 characters. No benefits, dimensions or use cases.'],['bad','Description is one sentence','No story, no what\'s-in-the-box, no A+ Content detected.'],['warn','Image stack incomplete','4 of 7 slots; no infographic, lifestyle or size image.'],['warn','Missing high-intent terms','insulated, double wall, dishwasher safe'],['ok','Strong rating','4.3★ is competitive, but review count trails 2 of 3 competitors.']],gaps:[['Own “insulated + dishwasher safe”','Only Copperleaf claims insulation and nobody leads with dishwasher-safe. Say both early, in your own words.'],['Claim travel durability','NorthBrew is alone on “unbreakable / camping”. Your steel body supports the same use case at a lower price.'],['Show capacity visually','No competitor shows how many mugs 34 oz makes. A dimensions image with “≈4 mugs” is open ground.'],['Close the image and A+ gap','Everyone else has 6–7 images and A+. That is table stakes, not a differentiator.']],aplus:['Hero banner: the press on a breakfast table, line “Hot coffee, second cup included.”','Comparison chart: insulated steel vs glass vs drip, on heat, durability and cleanup.','3-step module: add grounds → steep 4 min → press.','Brand story: who BrewNest is and its materials promise. No unverifiable claims.'],faq:[['How many cups does it make?','About four 8 oz mugs (34 oz total).'],['Is it dishwasher safe?','Yes, all parts.'],['Can I make cold brew or tea?','Yes, steep cold brew 12–18 hours in the fridge; tea 3–5 minutes.'],['Will it break if dropped?','It has no glass parts; the body is stainless steel.']],imgs:4,compN:3};
+let INS=DEMO_INS;
+
+
+/* ---------- live data (DataForSEO via ListGlow API worker) ---------- */
+const API_DEFAULT={url:'',key:''};
+const apiCfg=()=>{const c=store.get('as-api')||API_DEFAULT;return c&&c.url?c:null};
+async function api(path,opts={}){const c=apiCfg();if(!c)throw new Error('Live data isn\'t connected. Add your API server in Setup.');
+ let r;try{r=await fetch(c.url.replace(/\/+$/,'')+path,{...opts,headers:{'x-listglow-key':c.key||'',...(opts.body?{'Content-Type':'application/json'}:{})}})}catch(e){throw new Error('Couldn\'t reach your API server. Check the URL in Setup.')}
+ const d=await r.json().catch(()=>({}));if(!r.ok||d.error)throw new Error(d.error||('API error '+r.status));return d}
+let LIVE=null;
+const STOPW=new Set('the and for with of to in on by at from or a an your you'.split(' '));
+const tok=t=>(t||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w.length>1&&!STOPW.has(w));
+function covers(k,t){t=(t||'').toLowerCase();if(t.includes(k.toLowerCase()))return true;const tw=new Set(tok(t)),kw=tok(k);return kw.length>0&&kw.every(w=>tw.has(w)||tw.has(w+'s')||tw.has(w.replace(/s$/,'')))}
+const fmtP=(v,c)=>v==null?'Unavailable':(({USD:'$',GBP:'£',CAD:'CA$'})[c]||((c||'')+' '))+Number(v).toFixed(2);
+const tc=s=>s.replace(/\b[a-z]/g,c=>c.toUpperCase());
+const med=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:null};
+function pimg(u){return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="#fff"/><image href="${esc(u)}" x="3" y="3" width="94" height="94" preserveAspectRatio="xMidYMid meet"/></svg>`}
+function tile(label,bg='#eceeff'){return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="${bg}"/><rect x="10" y="10" width="80" height="80" rx="8" fill="none" stroke="#3a4bff" stroke-dasharray="4 3" opacity=".5"/><text x="50" y="54" font-size="9.5" font-family="Arial" fill="#3a4bff" text-anchor="middle">${esc(label)}</text></svg>`}
+const prodArt=()=>LIVE&&LIVE.product.images[0]?pimg(LIVE.product.images[0]):press();
+const PURPOSE=[['Main image','Pure white background, product fills about 85% of the frame, no text or props.','Main'],['Benefits infographic','3–4 key benefits with simple icons.','Benefits'],['Lifestyle','The product in use by your target customer.','Lifestyle'],['Dimensions & specs','Measurements and key specs from your spec sheet.','Size & specs'],['Comparison','You vs generic alternatives. Never name competitor brands.','Comparison'],['Feature close-up','The detail that justifies the price.','Close-up'],['Brand story / in the box','Who you are, or exactly what\'s included.','Brand / box']];
+function applyLive(d){
+ LIVE=d;store.set('as-cur',{asin:d.asin,mk:d.mk});const p=d.product,comp=d.competitors||[];st.asin=d.asin;st.mk=d.mk;
+ const listing=p.title+' '+p.bullets.join(' ');
+ const ctxText=(listing+' '+p.categories.join(' ')+' '+p.details.map(x=>x[1]).join(' ')).toLowerCase();
+ const ctxTok=new Set(tok(ctxText));
+ const intentW=/\b(for|with|gift|set|pack|kit|men|women|kids|bulk|replacement|refill|accessories)\b/;
+ const kws=(d.keywords||[]).filter(k=>k.kw);
+ KW=kws.map((k,i)=>{const kt=tok(k.kw),rel=Math.round(Math.max(30,Math.min(99,(kt.filter(w=>ctxTok.has(w)||ctxTok.has(w+'s')).length/(kt.length||1))*100)));
+  const inL=covers(k.kw,listing),cc=comp.filter(c=>covers(k.kw,c.title)).length;
+  const type=!inL?(cc?'Competitor':'Missed'):i<3?'Primary':kt.length>=4?'Long-tail':intentW.test(k.kw)?'High-intent':'Secondary';
+  const compLvl=cc>=3?'High':cc>=1?'Medium':'Low';
+  const opp=Math.round(Math.max(1,Math.min(99,Math.log10((k.vol||0)+1)/5*50+rel*.3+({Low:20,Medium:10,High:0})[compLvl]+(inL?0:10)-(k.rank&&k.rank<=10?15:0))));
+  const place=i<2?'Title (first words)':type==='Primary'||(k.vol||0)>=5000?'Title':type==='Long-tail'||type==='High-intent'?'Bullets':'Backend';
+  return [k.kw,type,k.vol,rel,intentW.test(k.kw)?'Transactional':kt.length<=2?'Commercial':'Transactional',compLvl,opp,k.rank,place]});
+ PK=KW.filter(k=>k[3]>=60).slice(0,8).map(k=>k[0]);if(!PK.length)PK=tok(p.title).slice(0,4);
+ CUR={title:p.title,brand:p.brand,rating:p.rating||0,reviews:p.reviews||0,images:p.images.length,bullets:p.bullets.slice(0,10),desc:p.description||''};
+ const top10=KW.slice(0,10).map(k=>k[0]),cov=t=>top10.length?Math.round(top10.filter(k=>covers(k,t)).length/top10.length*100):0;
+ const short=t=>{const w=(t||'').split(/\s+/);return w.slice(0,3).join(' ')+(w.length>3?'…':'')};
+ COMP=[{n:'Your listing',t:p.title,p:p.price,r:p.rating,rv:p.reviews,img:p.images.length,bl:p.bullets.length,ap:null,cov:cov(listing),q:score(CUR).all,pos:d.ownSearchRank?`#${d.ownSearchRank} for “${esc(d.seed)}”`:`Not in top 40 for “${esc(d.seed)}”`}]
+  .concat(comp.map(c=>({n:esc(short(c.title)),t:c.title,p:c.price,r:c.rating,rv:c.reviews,img:null,ap:null,cov:cov(c.title),q:Math.round(Math.min(1,c.title.length/150)*40+cov(c.title)*.4+Math.max(0,((c.rating||0)-3)/2)*20),pos:[c.bestSeller?'Best Seller':'',c.amazonChoice?'Amazon\'s Choice':'',c.boughtPastMonth?`${c.boughtPastMonth.toLocaleString()}+ bought last month`:'',c.rank?`#${c.rank} in search`:''].filter(Boolean).join(' · ')||'—'})));
+ comps=[];
+ // draft (template unless AI rewrite is used)
+ const brandsTok=new Set([...tok(p.brand),...comp.map(c=>tok(c.title)[0]).filter(Boolean)]);
+ const missTitle=KW.filter(k=>k[3]>=60&&!covers(k[0],p.title)).map(k=>k[0]);
+ const add=[];let t=p.title.replace(/[\s,–-]+$/,'');for(const k of missTitle.slice(0,6)){if((t+' – '+[...add,tc(k)].join(', ')).length<=190)add.push(tc(k))}
+ const bl=p.bullets.slice(0,5);const missB=KW.filter(k=>!covers(k[0],listing)).map(k=>k[0]);
+ while(bl.length<5)bl.push(`ADD A KEY BENEFIT – Describe one real benefit shoppers care about${missB[bl.length]?` and work in “${missB[bl.length]}”`:''}. Use only claims you can support.`);
+ const used=new Set(tok(p.title+' '+bl.join(' ')));const back=[];
+ for(const k of KW)for(const w of tok(k[0]))if(!used.has(w)&&!brandsTok.has(w)&&!back.includes(w)&&bytes([...back,w].join(' '))<=249)back.push(w);
+ OPT0={title:add.length?t+' – '+add.join(', '):t,bullets:bl,desc:p.description||`Write 2–3 short paragraphs: what ${p.brand||'the product'} is, who it's for, the main benefits in plain words, and what's in the box. If you use A+ Content, Amazon may show that instead of this description.`,backend:back.join(' '),images:7};
+ opt=Object.assign(structuredClone(OPT0),store.get(optKey())||{});
+ // insights
+ const c=score(CUR);const mr=med(comp.map(x=>x.rating)),mv=med(comp.map(x=>x.reviews)),mp=med(comp.map(x=>x.price));
+ const top5=KW.slice(0,5).map(k=>k[0]),miss5=top5.filter(k=>!covers(k,p.title));
+ const avgB=p.bullets.length?Math.round(p.bullets.reduce((a,b)=>a+b.length,0)/p.bullets.length):0;
+ const iss=[];
+ if(p.title.length<80)iss.push(['bad','Title is short',`${p.title.length} characters used. Strong listings usually use 120–200 to cover their main search terms.`,'Rewrite the title']);
+ else if(p.title.length>200)iss.push(['bad','Title is too long',`${p.title.length} characters. Most categories cap titles at 200.`,'Shorten the title']);
+ if(miss5.length>=2)iss.push([miss5.length>=3?'bad':'warn','Title misses top keywords',`Not in the title: ${miss5.map(k=>'“'+esc(k)+'”').join(', ')}.`,'Add top keywords to the title']);
+ if(p.bullets.length<5)iss.push(['bad','Missing bullet points',`${p.bullets.length} of 5 bullets found.`,'Write all five bullets']);
+ else if(avgB<100)iss.push(['warn','Bullets are thin',`Average ${avgB} characters. Aim for 150–250 with a benefit and a fact each.`,'Expand the bullets']);
+ if(p.images.length<7)iss.push([p.images.length<5?'bad':'warn','Image slots unused',`${p.images.length} of 7 image slots used.`,`Fill all 7 image slots`]);
+ if(!p.videos)iss.push(['warn','No product video','A short video often helps shoppers decide.','Add a product video']);
+ if((p.description||'').length<300)iss.push(['warn','Short or missing description','The data source found little description text. If you use A+ Content this matters less.','Add a description or A+ Content']);
+ if(p.rating!=null&&p.rating<4)iss.push(['bad','Low rating',`${p.rating}★ is below what most shoppers accept. Check reviews for the top complaint.`,'Fix the top review complaint']);
+ else if(p.rating!=null&&mr!=null&&p.rating<mr)iss.push(['warn','Rating below competitors',`${p.rating}★ vs a competitor median of ${mr}★.`,'Close the rating gap']);
+ if(mv!=null&&p.reviews!=null&&p.reviews<mv)iss.push(['warn','Fewer reviews than competitors',`${p.reviews.toLocaleString()} vs a median of ${mv.toLocaleString()}.`,'Grow reviews (Vine, request-a-review)']);
+ if(!iss.length)iss.push(['ok','No major issues found','The basics are in place. Focus on keywords and testing.','Test a new main image']);
+ const sev={bad:0,warn:1,ok:2};iss.sort((a,b)=>sev[a[0]]-sev[b[0]]);
+ const fx=iss.filter(x=>x[0]!=='ok').slice(0,3);
+ const compMiss=KW.filter(k=>k[1]==='Competitor').slice(0,2).map(k=>'“'+esc(k[0])+'”');
+ const badges=comp.filter(x=>x.bestSeller||x.amazonChoice).length;
+ const findDet=re=>{const r=p.details.find(x=>re.test(x[0]));return r?esc(r[1]):null};
+ INS={name:p.title.length>60?p.title.slice(0,58)+'…':p.title,brand:p.brand||'the brand',cat:p.categories.map(esc).join(' › ')||esc(MK[d.mk].d),
+  priceText:fmtP(p.price,p.currency),
+  ovTitle:`${KW.filter(k=>k[1]==='Missed'||k[1]==='Competitor').length} keyword gaps and ${iss.filter(x=>x[0]!=='ok').length} listing issues found`,
+  ovSub:`${fmtP(p.price,p.currency)} · ${p.rating??'–'}★ · ${(p.reviews??0).toLocaleString()} reviews. Live data from ${MK[d.mk].d}, fetched ${new Date(d.fetchedAt).toLocaleDateString()}.`,
+  topfix:(fx.length?fx:iss.slice(0,1)).map(x=>`<b>${x[3]}.</b> ${x[2]}`),
+  ovComp:[mr!=null?`Competitors' median rating is ${mr}★ with ${mv?mv.toLocaleString():'–'} reviews. You have ${p.rating??'–'}★ and ${(p.reviews??0).toLocaleString()}.`:'Competitor ratings weren\'t available.',compMiss.length?`Competitors use ${compMiss.join(' and ')} in their titles. You don't.`:'Your keywords overlap well with competitors.',badges?`${badges} of ${comp.length} competitors carry a Best Seller or Amazon's Choice badge.`:`None of the top ${comp.length} competitors has a Best Seller or Amazon's Choice badge.`],
+  rows:()=>[['Title',p.title,'v'],['Brand',p.brand||'Not found',p.brand?'v':'u'],['Price',fmtP(p.price,p.currency),p.price!=null?'v':'u'],['Rating',p.rating!=null?p.rating+' ★':'Not found',p.rating!=null?'v':'u'],['Reviews',p.reviews!=null?p.reviews.toLocaleString():'Not found',p.reviews!=null?'v':'u'],['Category',p.categories.join(' › ')||'Not found',p.categories.length?'v':'u'],['Images',`${p.images.length} images${p.videos?`, ${p.videos} video${p.videos>1?'s':''}`:''}`,'v'],['Variations',p.variations?`${p.variations} ASINs in this family`:'None found','v'],...p.details.slice(0,8).map(x=>[x[0],x[1],'v']),['Search position',d.ownSearchRank?`#${d.ownSearchRank} for “${d.seed}”`:`Not in the top 40 for “${d.seed}”`,'v'],['Bought in past month',d.ownBoughtPastMonth?`${d.ownBoughtPastMonth.toLocaleString()}+ (Amazon's label)`:'Not shown',d.ownBoughtPastMonth?'v':'u'],['Backend search terms','Not publicly visible. Enter in Seller Central.','u'],['Monthly sales','Not available from this data source','u']],
+  audit:iss.map(x=>[x[0],x[1],x[2]]),
+  gaps:[['Target the keywords competitors use',compMiss.length?`${compMiss.join(', ')} appear in competitor titles but not yours. Add them only if they truly describe your product.`:'Competitors don\'t use important keywords you\'re missing.'],['Price position',mp!=null&&p.price!=null?`You're at ${fmtP(p.price,p.currency)} vs a competitor median of ${fmtP(mp,p.currency)}. ${p.price>mp?'Justify the premium in your title, bullets and images.':'Lead with value, and make quality obvious in images.'}`:'Prices weren\'t available for comparison.'],['Social proof',mv!=null&&p.reviews!=null?(p.reviews<mv?`Competitors have more reviews (median ${mv.toLocaleString()}). Use Request a Review and, if eligible, Vine.`:'Your review count is at or above the competitor median. Feature it.'):'Review counts weren\'t available.'],['Badges',badges?'Some competitors hold Best Seller or Amazon\'s Choice badges. Those follow sales and conversion, so better content and price help.':'No badge advantage among the top competitors. Room to win one.']],
+  aplus:['Hero banner: your main benefit with a lifestyle photo of the product in use.','Comparison chart: your sizes or product line side by side.','Feature module: 3–4 features from your bullets, each with a close-up image.',`Brand story: who ${esc(p.brand||'your brand')} is. Only claims you can verify.`],
+  faq:[['What are the dimensions?',findDet(/dimension|size/i)||'Add from your spec sheet.'],['What is it made of?',findDet(/material/i)||'Add from your spec sheet.'],['How much does it weigh?',findDet(/weight/i)||'Add from your spec sheet.'],['What\'s included?',findDet(/included|contents|components/i)||'List everything in the box.']],
+  imgs:p.images.length,compN:comp.length};
+ // images
+ CURIMG=p.images.slice(0,7).map((u,i)=>{const px=+((u.match(/_S[LXY](\d+)_/)||[])[1]||0),P=PURPOSE[i];
+  const checks=[[px?px>=1000:1,px?`${px} px${px>=1000?', zoom works':', under 1000 px so zoom may be off'}`:'Resolution not shown in the image link']];
+  if(i===0)checks.push([1,'Check the background is pure white (RGB 255) and there is no text. This can\'t be verified automatically.']);
+  return{n:i?`Image ${i+1}`:'Main image',svg:()=>pimg(u),score:px&&px<1000?45:i===0?75:70,checks,sug:`Best use of slot ${i+1}: ${P[0].toLowerCase()}. ${P[1]}`,to:()=>tile(P[2]),ab:i===0}});
+ MISSING=PURPOSE.slice(p.images.length).map((P,j)=>[`Slot ${p.images.length+j+1}`,`${P[0]}: ${P[1]}`,P[2],'#eceeff']);
+ const m0=p.images[0];
+ ROUNDS=[{t:'Round 1',s:'Example',a:['A: current main image',m0?pimg(m0):tile('Main')],b:['B: tighter crop, ~85% fill',tile('Variant B')],w:'',r:'Start this in Manage Your Experiments, then enter the results below.'},{t:'Round 2',s:'Planned',a:['Round 1 winner',tile('Winner')],b:['C: new angle showing the key feature',tile('Variant C')],w:'',r:'One change per round so you know what worked.'},{t:'Round 3',s:'Planned',a:['Round 2 winner',tile('Winner')],b:['D: in-hand or scale shot',tile('Variant D')],w:'',r:'Keep going while each round finds a winner.'}];
+ // seed rank tracker with today's ranks
+ const td=today();KW.filter(k=>k[7]).slice(0,5).forEach(k=>{if(!ranks.some(r=>r.k===k[0]&&r.d===td))ranks.push({k:k[0],p:k[7],d:td,s:'DataForSEO'})});
+ if(typeof renderRanks==='function')renderRanks();
+}
+function applyDemo(){LIVE=null;store.set('as-cur',{asin:st.asin,mk:st.mk});CUR=DEMO.CUR;OPT0=DEMO.OPT0;KW=DEMO.KW;COMP=DEMO.COMP;PK=DEMO.PK;INS=DEMO_INS;CURIMG=DEMO.CURIMG;MISSING=DEMO.MISSING;ROUNDS=DEMO.ROUNDS;opt=Object.assign(structuredClone(OPT0),store.get('as-opt')||{})}
+const liveKey=(a,mk)=>`as-live-${mk}-${a}`;
+async function runLive(a,mk,force){let d=!force&&store.get(liveKey(a,mk));if(!d){d=await api(`/analyze?asin=${encodeURIComponent(a)}&mk=${mk}`);store.set(liveKey(a,mk),d)}applyLive(d);return d}
 
 /* ---------- routing ---------- */
 const NAV=[['Workspace'],['products','My products','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Analyze'],['overview','Overview','M3 12l9-8 9 8M5 10v10h14V10'],['analyzer','ASIN Analyzer','M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5'],['keywords','Keyword Intelligence','M4 7h16M4 12h16M4 17h10'],['competitors','Competitor Analysis','M5 20V10M12 20V4M19 20v-7'],['Optimize'],['blueprint','AI Listing Blueprint','M4 20h4L19 9l-4-4L4 16zM13 7l4 4'],['preview','Listing Preview Studio','M3 5h18v12H3zM8 21h8M12 17v4'],['images','Product Image Studio','M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01'],['Grow'],['tracker','Organic Rank Tracker','M3 17l6-6 4 4 8-8M15 7h6v6'],['plan','Growth Reports','M6 3h9l4 4v14H6zM9 12h7M9 16h7'],['Account'],['account','Account & billing','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6'],['setup','Setup','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L14.5 3h-5l-.3 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L5.1 11a7 7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.3 2.5h5l.3-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6c.1-.3.1-.7.1-1z']];
@@ -466,27 +572,28 @@ $('#navl').innerHTML=NAV.map(n=>n.length===1?`<div class="sgrp">${n[0]}</div>`:`
 /* ---------- overview ---------- */
 function renderAll(){
  const m=MK[st.mk];const c=score(CUR),o=score(opt);
- $('#ctxline').innerHTML=`${press()}<div><b>BrewNest French Press 34 oz</b><span>${st.asin} · ${m.n}</span></div>`;
+ $('#modepill').textContent=LIVE?'Live data':'Demo · sample data';$('#kwintro').innerHTML=LIVE?`Live data from DataForSEO for ${MK[st.mk].d}. ${LIVE.keywordSource==='ranked_keywords'?'Volumes and your ranks come from the keywords this ASIN already ranks for.':'Volumes come from Amazon search volume. Your rank per keyword is only available for the US marketplace.'} Relevance, competition and opportunity are ListGlow's own estimates.`:'Volumes, competition and ranks below are <b>sample estimates</b>. Connect live data in Setup to see real numbers.';
+ $('#ctxline').innerHTML=`${prodArt()}<div><b>${esc(INS.name)}</b><span>${st.asin} · ${m.n}</span></div>`;
  $('#sprod').innerHTML=`<b>${st.asin}</b>${m.d}<div style="margin-top:8px" class="row"><span style="color:#ff8a70;font-weight:700">${c.all}</span><span>→</span><span style="color:#cdf560;font-weight:700">${o.all}</span><span>health score</span></div>`;
- $('#ovTitle').textContent=`Under-indexed for its best keywords, with room for +${o.all-c.all} points`;
- $('#ovSub').textContent=`${m.c}${m.p} · ${CUR.rating}★ · ${CUR.reviews.toLocaleString()} reviews. Draft score uses the same checks and assumes all 7 images are produced.`;
- $('#sc').innerHTML=`<div><b style="color:#ff8a70">${c.all}</b><small>Current</small></div><div><b style="color:#cdf560">${o.all}</b><small>Optimized draft</small></div><div><b>${KW.filter(k=>k[1]==='Missed').length}</b><small>Missed keywords</small></div>`;
+ $('#ovTitle').textContent=INS.ovTitle||`Under-indexed for its best keywords, with room for +${o.all-c.all} points`;
+ $('#ovSub').textContent=INS.ovSub||`${m.c}${m.p} · ${CUR.rating}★ · ${CUR.reviews.toLocaleString()} reviews. Draft score uses the same checks and assumes all 7 images are produced.`;
+ $('#sc').innerHTML=`<div><b style="color:#ff8a70">${c.all}</b><small>Current</small></div><div><b style="color:#cdf560">${o.all}</b><small>Optimized draft</small></div><div><b>${KW.filter(k=>k[1]==='Missed'||k[1]==='Competitor').length}</b><small>Keyword gaps</small></div>`;
  const C=2*Math.PI*50,f=c.all/100,g=o.all/100;
  $('#ring').innerHTML=`<circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="11"/><circle cx="60" cy="60" r="50" fill="none" stroke="#cdf560" stroke-opacity=".35" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C*g} ${C}" transform="rotate(-90 60 60)"/><circle cx="60" cy="60" r="50" fill="none" stroke="#ff8a70" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="62" text-anchor="middle" font-size="32" font-weight="800" fill="#fff">${c.all}</text><text x="60" y="80" text-anchor="middle" font-size="10" fill="#d4d9ff">of 100</text>`;
  $('#parts').innerHTML=Object.entries(c.p).map(([k,v])=>`<div style="margin-bottom:9px"><div class="row sm" style="justify-content:space-between"><span>${k}</span><span>${v} → <b style="color:#cdf560">${o.p[k]}</b></span></div><div class="bar ${v<50?'bad':''}"><i style="width:${v}%"></i></div></div>`).join('');
- $('#topfix').innerHTML=['<b>Rewrite the title.</b> It is 34 characters and misses “stainless steel”, “insulated” and “34 oz”, which are your highest-opportunity terms.','<b>Replace the bullets.</b> Each is 2–4 words. Shoppers and search get no benefits, specs or use cases.','<b>Fill all 7 image slots.</b> You have 4. Add a benefits infographic, lifestyle and dimensions image.'].map(x=>`<li>${x}</li>`).join('');
- const miss=KW.filter(k=>k[1]==='Missed').length;
- $('#kpis').innerHTML=[[`${KW.length}`,'Relevant keywords found','M4 6h16M4 12h10M4 18h6',''],[`${miss}`,'Missed opportunities','M12 3v10M12 17v.5M4 21h16L12 3z','r'],[`4 / 7`,'Image slots used','M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4','r'],[`3`,'Competitors analyzed','M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6M2 20c0-3 3-5 6-5s6 2 6 5M16 15c3 0 6 2 6 5','']].map(([a,b,p,r])=>`<div class="card kpi"><div class="ico ${r}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg></div><div><b>${a}</b><span class="mut sm">${b}</span></div></div>`).join('');
- $('#ovComp').innerHTML=['All three use 6–7 images and A+ Content. You use 4 and none.','Copperleaf and NorthBrew lead with “insulated”. You don\'t say it anywhere.','NorthBrew owns “camping / unbreakable”. Your steel body qualifies too, but you never mention it.'].map(x=>`<li>${x}</li>`).join('');
+ $('#topfix').innerHTML=INS.topfix.map(x=>`<li>${x}</li>`).join('');
+ const miss=KW.filter(k=>k[1]==='Missed'||k[1]==='Competitor').length;
+ $('#kpis').innerHTML=[[`${KW.length}`,'Relevant keywords found','M4 6h16M4 12h10M4 18h6',''],[`${miss}`,'Missed opportunities','M12 3v10M12 17v.5M4 21h16L12 3z','r'],[`${INS.imgs} / 7`,'Image slots used','M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4','r'],[`${INS.compN}`,'Competitors analyzed','M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6M2 20c0-3 3-5 6-5s6 2 6 5M16 15c3 0 6 2 6 5','']].map(([a,b,p,r])=>`<div class="card kpi"><div class="ico ${r}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg></div><div><b>${a}</b><span class="mut sm">${b}</span></div></div>`).join('');
+ $('#ovComp').innerHTML=INS.ovComp.map(x=>`<li>${x}</li>`).join('');
  renderAnalyzer();renderKw();renderComp();renderBp();renderImages();renderPlan();
 }
 
 /* ---------- analyzer ---------- */
 function renderAnalyzer(){const m=MK[st.mk];
- const rows=[['Title',CUR.title,'v'],['Brand',CUR.brand,'v'],['Price',m.c+m.p,'v'],['Rating',CUR.rating+' ★','v'],['Reviews',CUR.reviews.toLocaleString(),'v'],['Category','Home & Kitchen › Coffee Makers › French Presses','v'],['Images','4','v'],['Variations','Size: 12 oz, 34 oz · Colour: Silver, Black','v'],['Specs','34 fl oz · 18/8 stainless · 4-level mesh · 9.6 in tall','v'],['Backend search terms','Not publicly visible. Enter in Seller Central.','u'],['Best Sellers Rank','Unavailable in demo','u'],['Monthly sales','~600 / month','e']];
+ const rows=INS.rows();
  const T={v:'<span class="tag">Verified</span>',u:'<span class="tag gr">Unavailable</span>',e:'<span class="tag bad">Estimate</span>'};
  $('#pdata').innerHTML='<thead><tr><th>Field</th><th>Value</th><th>Source</th></tr></thead>'+rows.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${T[r[2]]}</td></tr>`).join('');
- const A=[['bad','Title too short','34 of ~200 characters used; only 2 of 8 core terms present.'],['bad','Bullets lack substance','Average 12 characters. No benefits, dimensions or use cases.'],['bad','Description is one sentence','No story, no what\'s-in-the-box, no A+ Content detected.'],['warn','Image stack incomplete','4 of 7 slots; no infographic, lifestyle or size image.'],['warn','Missing high-intent terms','insulated, double wall, dishwasher safe'],['ok','Strong rating','4.3★ is competitive, but review count trails 2 of 3 competitors.']];
+ const A=INS.audit;
  const col={bad:'var(--cl)',warn:'var(--warn)',ok:'var(--ok)'};
  $('#audit').innerHTML=A.map(a=>`<div style="border-left:4px solid ${col[a[0]]};padding:2px 0 2px 12px;margin-bottom:14px"><b>${a[1]}</b><div class="sm mut">${a[2]}</div></div>`).join('');
 }
@@ -494,23 +601,33 @@ $('#asin').value=st.asin;
 $('#aform').addEventListener('submit',e=>{e.preventDefault();
  const a=$('#asin').value.trim().toUpperCase();$('#aerr').textContent='';
  if(!/^(B0[A-Z0-9]{8}|\d{9}[\dX])$/.test(a)){$('#aerr').textContent='That isn\'t a valid ASIN. Use 10 characters, usually starting with B0 (e.g. B0DEMO7K3P).';return}
- const nm=$('#mk').value;if(U&&!U.products.some(p=>p.asin===a&&p.mk===nm)){if(U.products.length>=LIM().asins){$('#aerr').innerHTML=`Your ${PLANS[plan()].n} plan includes ${LIM().asins} ASIN${LIM().asins>1?'s':''}. <a href="#account">Upgrade</a> to add more.`;return}U.products.push({asin:a,mk:nm,date:today()});saveU()}st.asin=a;st.mk=nm;const S=['Validating ASIN','Fetching catalog data','Scoring listing','Mapping keywords','Comparing competitors','Drafting blueprint'];let i=0;
- const tick=()=>{$('#steps').innerHTML=S.map((s,j)=>`<div>${j<i?'✓':j===i?'…':'·'} ${s}</div>`).join('');if(i<S.length){i++;setTimeout(tick,280)}else{$('#steps').innerHTML=`<p style="margin-top:10px">Done. In this demo every ASIN shows the same sample product. Live data needs the backend with SP-API or a licensed data source.</p>`;renderAll()}};tick();
-});
+ const nm=$('#mk').value;if(U&&!U.products.some(p=>p.asin===a&&p.mk===nm)){if(U.products.length>=LIM().asins){$('#aerr').innerHTML=`Your ${PLANS[plan()].n} plan includes ${LIM().asins} ASIN${LIM().asins>1?'s':''}. <a href="#account">Upgrade</a> to add more.`;return}U.products.push({asin:a,mk:nm,date:today()});saveU()}st.asin=a;st.mk=nm;
+ if(apiCfg()&&a!=='B0DEMO7K3P'){analyzeLive(a,nm,$('#aform button')).catch(()=>{});return}
+ applyDemo();const S=['Validating ASIN','Fetching catalog data','Scoring listing','Mapping keywords','Comparing competitors','Drafting blueprint'];let i=0;
+ const tick=()=>{$('#steps').innerHTML=S.map((s,j)=>`<div>${j<i?'✓':j===i?'…':'·'} ${s}</div>`).join('');if(i<S.length){i++;setTimeout(tick,280)}else{$('#steps').innerHTML=`<p style="margin-top:10px">Done. This is sample data, because live data isn't connected yet. <a href="#setup">Connect it in Setup</a>.</p>`;renderAll()}};tick();});
 
+async function analyzeLive(a,mk,btn,force){
+ const t0=Date.now();if(btn)btn.disabled=true;$('#aerr').textContent='';
+ const iv=setInterval(()=>{$('#steps').innerHTML=`<p style="margin-top:10px">Fetching live data for ${esc(a)} from ${MK[mk].d}… ${Math.round((Date.now()-t0)/1000)}s <span class="mut">(can take up to a minute)</span></p>`},500);
+ try{const d=await runLive(a,mk,force);clearInterval(iv);
+  $('#steps').innerHTML=`<p style="margin-top:10px">Done. Live data for <b>${esc(d.product.title.slice(0,80))}</b>${d.cached?' (from cache)':d.cost?` · cost about $${d.cost}`:''}. <button class="cp" id="refetch" type="button">Refresh data</button></p>`;
+  $('#refetch').addEventListener('click',()=>analyzeLive(a,mk,$('#refetch'),true));
+  renderAll();renderProducts&&U&&renderProducts();toast('Live analysis ready');return d}
+ catch(e){clearInterval(iv);$('#steps').innerHTML='';$('#aerr').textContent=e.message;throw e}
+ finally{if(btn)btn.disabled=false}}
 /* ---------- keywords ---------- */
 let kf='All';
 function renderKw(){const f=MK[st.mk].f;const cats=['All','Primary','Secondary','Long-tail','High-intent','Competitor','Missed'];
  $('#kchips').innerHTML=cats.map(c=>`<button class="${c===kf?'on':''}" data-c="${c}">${c}</button>`).join('');
  const rows=KW.filter(k=>kf==='All'||k[1]===kf);
- $('#ktable').innerHTML='<thead><tr><th>Keyword</th><th>Type</th><th class="n">Est. volume</th><th class="n">Relevance</th><th>Intent</th><th>Competition</th><th class="n">Opportunity</th><th class="n">Your rank</th><th>Place in</th></tr></thead>'+rows.map(k=>`<tr><td><b>${k[0]}</b></td><td><span class="tag ${k[1]==='Missed'?'bad':''}">${k[1]}</span></td><td class="n">${plan()==='free'?'<span class="lock">Pro</span>':(Math.round(k[2]*f/10)*10).toLocaleString()}</td><td class="n">${k[3]}</td><td>${k[4]}</td><td><span class="dot" style="background:${{High:'var(--cl)',Medium:'var(--warn)',Low:'var(--ok)'}[k[5]]}"></span>${k[5]}</td><td class="n"><div class="mbar"><i style="width:${k[6]*.6}px;background:${k[6]>=80?'var(--tl)':'var(--mut)'}"></i><b>${k[6]}</b></div></td><td class="n">${plan()==='free'?'<span class="lock">Pro</span>':st.mk==='us'&&k[7]?'#'+k[7]:'<span class="mut">Not ranked / unavailable</span>'}</td><td>${k[8]}</td></tr>`).join('');
+ $('#ktable').innerHTML='<thead><tr><th>Keyword</th><th>Type</th><th class="n">Est. volume</th><th class="n">Relevance</th><th>Intent</th><th>Competition</th><th class="n">Opportunity</th><th class="n">Your rank</th><th>Place in</th></tr></thead>'+rows.map(k=>`<tr><td><b>${k[0]}</b></td><td><span class="tag ${k[1]==='Missed'?'bad':''}">${k[1]}</span></td><td class="n">${plan()==='free'?'<span class="lock">Pro</span>':(k[2]==null?'—':(LIVE?k[2]:Math.round(k[2]*f/10)*10).toLocaleString())}</td><td class="n">${k[3]}</td><td>${k[4]}</td><td><span class="dot" style="background:${{High:'var(--cl)',Medium:'var(--warn)',Low:'var(--ok)'}[k[5]]}"></span>${k[5]}</td><td class="n"><div class="mbar"><i style="width:${k[6]*.6}px;background:${k[6]>=80?'var(--tl)':'var(--mut)'}"></i><b>${k[6]}</b></div></td><td class="n">${plan()==='free'?'<span class="lock">Pro</span>':(LIVE||st.mk==='us')&&k[7]?'#'+k[7]:'<span class="mut">Not ranked / unavailable</span>'}</td><td>${k[8]}</td></tr>`).join('');
 }
 $('#kchips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){kf=b.dataset.c;renderKw()}});
 
 /* ---------- competitors ---------- */
-function renderComp(){const m=MK[st.mk];const R=[['Title',c=>esc(c.t)],['Price',c=>m.c+c.p.toFixed(2)],['Rating',c=>c.r+' ★'],['Reviews',c=>c.rv.toLocaleString()],['Images',c=>c.img+' / 7'],['A+ Content',c=>c.ap],['Keyword coverage',c=>c.cov+'%'],['Listing quality',c=>`<b>${c.q}</b>/100<div class="bar ${c.q<50?'bad':''}" style="margin-top:6px;width:90px"><i style="width:${c.q}%"></i></div>`],['Positioning',c=>c.pos]];
- $('#ctable').innerHTML=`<thead><tr><th></th>${COMP.map(c=>`<th>${c.n}</th>`).join('')}${comps.map(a=>`<th>${a}</th>`).join('')}</tr></thead>`+R.map(([l,fn])=>`<tr><th>${l}</th>${COMP.map((c,i)=>`<td style="${i===0?'background:var(--clbg)':''}">${fn(c)}</td>`).join('')}${comps.map(()=>'<td class="mut sm">Not fetched in demo</td>').join('')}</tr>`).join('');
- $('#gaps').innerHTML=[['Own “insulated + dishwasher safe”','Only Copperleaf claims insulation and nobody leads with dishwasher-safe. Say both early, in your own words.'],['Claim travel durability','NorthBrew is alone on “unbreakable / camping”. Your steel body supports the same use case at a lower price.'],['Show capacity visually','No competitor shows how many mugs 34 oz makes. A dimensions image with “≈4 mugs” is open ground.'],['Close the image and A+ gap','Everyone else has 6–7 images and A+. That is table stakes, not a differentiator.']].map(g=>`<p><b>${g[0]}.</b> ${g[1]}</p>`).join('')+'<p class="sm mut">Never reuse competitor wording, brand names or images. Use only claims your product can support.</p>';
+function renderComp(){const m=MK[st.mk];const R=[['Title',c=>esc(c.t)],['Price',c=>c.p==null?'—':LIVE?fmtP(c.p,LIVE.product.currency):m.c+c.p.toFixed(2)],['Rating',c=>c.r==null?'—':c.r+' ★'],['Reviews',c=>c.rv==null?'—':c.rv.toLocaleString()],['Images',c=>c.img==null?'<span class="mut">n/a</span>':c.img+' / 7'],['A+ Content',c=>c.ap==null?'<span class="mut">n/a</span>':c.ap],['Keyword coverage',c=>c.cov+'%'],['Listing quality',c=>`<b>${c.q}</b>/100<div class="bar ${c.q<50?'bad':''}" style="margin-top:6px;width:90px"><i style="width:${c.q}%"></i></div>`],['Positioning',c=>c.pos]];
+ $('#ctable').innerHTML=`<thead><tr><th></th>${COMP.map(c=>`<th>${c.n}</th>`).join('')}${comps.map(a=>`<th>${a}</th>`).join('')}</tr></thead>`+R.map(([l,fn])=>`<tr><th>${l}</th>${COMP.map((c,i)=>`<td style="${i===0?'background:var(--clbg)':''}">${fn(c)}</td>`).join('')}${comps.map(()=>'<td class="mut sm">'+(LIVE?'Re-run the analysis to include it':'Not fetched in demo')+'</td>').join('')}</tr>`).join('');
+ $('#gaps').innerHTML=INS.gaps.map(g=>`<p><b>${g[0]}.</b> ${g[1]}</p>`).join('')+'<p class="sm mut">Never reuse competitor wording, brand names or images. Use only claims your product can support.</p>';
 }
 $('#cform').addEventListener('submit',e=>{e.preventDefault();const a=$('#casin').value.trim().toUpperCase();
  if(!/^B0[A-Z0-9]{8}$/.test(a)){$('#cmsg').textContent='Enter a valid ASIN starting with B0.';return}
@@ -524,21 +641,24 @@ function renderBp(){
  $('#bpEdit').innerHTML=f('title','A. Title',opt.title,200,'chars',3)+opt.bullets.map((b,i)=>f('b'+i,`B. Bullet ${i+1}`,b,500,'chars',3)).join('')+f('desc','C. Description',opt.desc,2000,'chars',7)+f('backend','D. Backend search terms',opt.backend,249,'bytes',3)+'<p class="sm mut">Limits shown are common US defaults; category style guides can be stricter. No competitor brand names in backend terms.</p>';
  document.querySelectorAll('#bpEdit textarea').forEach(t=>{t.addEventListener('input',()=>{sync(t);save()});count(t)});
  $('#kplace').innerHTML='<thead><tr><th>Keyword</th><th>Placement</th><th>In draft?</th></tr></thead>'+KW.slice(0,9).map(k=>`<tr><td>${k[0]}</td><td>${k[8]}</td><td>${inDraft(k[0])?'<span class="tag">Yes</span>':'<span class="tag gr">Not yet</span>'}</td></tr>`).join('');
- $('#aplus').innerHTML=['Hero banner: the press on a breakfast table, line “Hot coffee, second cup included.”','Comparison chart: insulated steel vs glass vs drip, on heat, durability and cleanup.','3-step module: add grounds → steep 4 min → press.','Brand story: who BrewNest is and its materials promise. No unverifiable claims.'].map(x=>`<li>${x}</li>`).join('');
- $('#faq').innerHTML=[['How many cups does it make?','About four 8 oz mugs (34 oz total).'],['Is it dishwasher safe?','Yes, all parts.'],['Can I make cold brew or tea?','Yes, steep cold brew 12–18 hours in the fridge; tea 3–5 minutes.'],['Will it break if dropped?','It has no glass parts; the body is stainless steel.']].map(q=>`<p><b>${q[0]}</b><br><span class="mut">${q[1]}</span></p>`).join('');
+ $('#aplus').innerHTML=INS.aplus.map(x=>`<li>${x}</li>`).join('');
+ $('#faq').innerHTML=INS.faq.map(q=>`<p><b>${q[0]}</b><br><span class="mut">${q[1]}</span></p>`).join('');
  bpScore();
 }
 function inDraft(k){const t=(opt.title+' '+opt.bullets.join(' ')+' '+opt.backend).toLowerCase();return k.split(' ').filter(w=>w.length>2&&!['for','with'].includes(w)).every(w=>t.includes(w))}
 function count(t){const v=t.value,u=t.dataset.unit,n=u==='bytes'?bytes(v):v.length,l=+t.dataset.lim,c=$('#c-'+t.id.slice(2));c.textContent=`${n} / ${l} ${u}`;c.classList.toggle('over',n>l)}
 function sync(t){const id=t.id.slice(2);if(id==='title')opt.title=t.value;else if(id==='desc')opt.desc=t.value;else if(id==='backend')opt.backend=t.value;else opt.bullets[+id.slice(1)]=t.value;count(t);bpScore()}
 function bpScore(){$('#bscore').textContent=`Draft health score ${score(opt).all}/100 (current ${score(CUR).all})`}
-function save(){store.set('as-opt',{title:opt.title,bullets:opt.bullets,desc:opt.desc,backend:opt.backend})}
+function save(){store.set(optKey(),{title:opt.title,bullets:opt.bullets,desc:opt.desc,backend:opt.backend})}
 const fullText=()=>`TITLE\n${opt.title}\n\nBULLETS\n${opt.bullets.map(b=>'• '+b).join('\n')}\n\nDESCRIPTION\n${opt.desc}\n\nBACKEND SEARCH TERMS\n${opt.backend}`;
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
 async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('Copied to clipboard')}catch(e){toast('Copy was blocked by the browser')}}
 $('#bpEdit').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copy($('#f-'+b.dataset.copy).value,b)});
 $('#copyAll').addEventListener('click',e=>copy(fullText(),e.target));
 $('#resetBp').addEventListener('click',()=>{opt=structuredClone(OPT0);save();renderBp();renderAll()});
+$('#aiRw').addEventListener('click',async e=>{const b=e.target;if(!LIVE)return;b.disabled=true;b.textContent='Writing…';
+ try{const r=await api('/rewrite',{method:'POST',body:JSON.stringify({product:LIVE.product,keywords:LIVE.keywords})});opt={...opt,title:r.draft.title,bullets:r.draft.bullets,desc:r.draft.description,backend:r.draft.backend};save();renderBp();renderAll();toast('AI draft ready. Review every claim before using it.')}
+ catch(x){toast(x.message)}finally{b.disabled=false;b.textContent='Rewrite with AI'}});
 
 /* ---------- product art ---------- */
 function press(bg='#fff',label='',o={}){const sc=o.sc||1,fx=o.flip?-1:1,dy=o.lid?-7:0;
@@ -549,13 +669,14 @@ const SLOTS=[['Main image','#fff',''],['Benefits','#eef6f6','Benefits'],['Lifest
 
 /* ---------- preview ---------- */
 let mob=false;
-function pdp(l,isOpt){const m=MK[st.mk];const [w,f]=m.p.split('.');const n=isOpt?7:4;
- const th=SLOTS.slice(0,n).map(s=>press(s[1],isOpt?s[2]:'')).join('');
+function pdp(l,isOpt){const m=MK[st.mk];const pt=LIVE?INS.priceText:m.c+m.p;const mm=pt.match(/^(\D*)(\d[\d,]*)\.(\d+)$/)||[0,'',pt,''];const n=isOpt?7:4;
+ const imgs=LIVE?LIVE.product.images:null;
+ const th=LIVE?imgs.slice(0,7).map(pimg).join('')+(isOpt?PURPOSE.slice(imgs.length).map(P=>tile(P[2])).join(''):''):SLOTS.slice(0,n).map(s=>press(s[1],isOpt?s[2]:'')).join('');
  const ce=isOpt?' contenteditable="true" spellcheck="false"':'';
- return `<div class="pdp"><div class="bc">${m.d} › Home &amp; Kitchen › Coffee Makers</div><div class="top"><div class="thumbs">${th}</div><div class="mainimg">${press()}</div></div>
- <h4 data-f="title"${ce}>${esc(l.title)}</h4><div class="st">Visit the BrewNest Store</div><div><span class="star">★★★★☆</span> <span class="st">${CUR.reviews.toLocaleString()} ratings</span></div>
- <div class="pr"><sup>${m.c}</sup>${w}<sup>${f}</sup></div><b>About this item</b><ul>${l.bullets.map((b,i)=>`<li data-f="b${i}"${ce}>${esc(b)}</li>`).join('')}</ul>
- <b>Product description</b><p style="white-space:pre-line">${esc(l.desc)}</p>${isOpt?'<div class="aplus"><b>A+ Content (concept)</b><br>Hero banner · comparison chart · 3-step brew guide · brand story</div>':'<p style="color:#565959;font-size:12px">No A+ Content</p>'}</div>`}
+ return `<div class="pdp"><div class="bc">${m.d} › ${INS.cat}</div><div class="top"><div class="thumbs">${th}</div><div class="mainimg">${prodArt()}</div></div>
+ <h4 data-f="title"${ce}>${esc(l.title)}</h4><div class="st">Visit the ${esc(INS.brand)} Store</div><div><span class="star">${'★'.repeat(Math.round(CUR.rating||0))}${'☆'.repeat(5-Math.round(CUR.rating||0))}</span> <span class="st">${CUR.reviews.toLocaleString()} ratings</span></div>
+ <div class="pr"><sup>${esc(mm[1])}</sup>${esc(mm[2])}<sup>${esc(mm[3])}</sup></div><b>About this item</b><ul>${l.bullets.map((b,i)=>!b&&!isOpt?'':`<li data-f="b${i}"${ce}>${esc(b)}</li>`).join('')}</ul>
+ <b>Product description</b><p style="white-space:pre-line">${esc(l.desc)}</p>${isOpt?'<div class="aplus"><b>A+ Content (concept)</b><br>Hero banner · comparison chart · feature module · brand story</div>':'<p style="color:#565959;font-size:12px">No A+ Content</p>'}</div>`}
 function renderPreview(){$('#pv').className='pv'+(mob?' mob':'');
  $('#pv').innerHTML=`<div class="pane"><div class="hd"><span>Current listing</span><span class="tag bad">${score(CUR).all}/100</span></div>${pdp(CUR,false)}</div><div class="pane"><div class="hd"><span>Optimized: draft, not published</span><span class="row" style="gap:6px"><span class="tag">${score(opt).all}/100</span><button class="cp" id="pvCopy">Copy</button></span></div>${pdp(opt,true)}</div>`;
  $('#pvCopy').addEventListener('click',e=>copy(fullText(),e.target));
@@ -564,16 +685,24 @@ function renderPreview(){$('#pv').className='pv'+(mob?' mob':'');
 $('#bDesk').addEventListener('click',()=>{mob=false;$('#bDesk').classList.add('on');$('#bMob').classList.remove('on');renderPreview()});
 $('#bMob').addEventListener('click',()=>{mob=true;$('#bMob').classList.add('on');$('#bDesk').classList.remove('on');renderPreview()});
 
+/* ---------- setup: API connection ---------- */
+function renderApi(){const c=apiCfg(),h=store.get('as-api-health');$('#apiurl').value=c?c.url:'';$('#apikey').value=c?c.key||'':'';
+ $('#apistat').textContent=c?(h?`Connected${h.ai?' · AI rewrites on':''}`:'Saved, not tested'):'Not connected';$('#apistat').className='tag '+(c&&h?'':'gr');$('#aiRw').hidden=!(LIVE&&h&&h.ai)}
+$('#apiform').addEventListener('submit',async e=>{e.preventDefault();const url=$('#apiurl').value.trim(),key=$('#apikey').value.trim();$('#apierr').textContent='';
+ if(!/^https:\/\/[^\s]+$/.test(url)){$('#apierr').textContent='Enter the full https:// address of your worker.';return}
+ store.set('as-api',{url,key});try{const h=await api('/health');if(!h.dataforseo)throw new Error('Connected, but the DataForSEO login isn\'t set on the server yet.');store.set('as-api-health',h);toast('Live data connected')}catch(x){store.set('as-api-health',null);$('#apierr').textContent=x.message}renderApi()});
+$('#apiclear').addEventListener('click',()=>{try{localStorage.removeItem('as-api');localStorage.removeItem('as-api-health')}catch(x){}applyDemo();renderAll();renderApi();toast('Disconnected. Showing sample data.')});
 /* ---------- image studio ---------- */
-const CURIMG=[
+let CURIMG=[
  {n:'Main image',svg:()=>press('#fff','',{sc:.68}),score:64,checks:[[1,'Pure white background'],[0,'Product fills ~60% of frame (aim for 85%+)'],[1,'1500 px, zoom works'],[1,'No text, badges or props']],sug:'Crop tighter to about 85% fill, at a 3/4 angle so the handle and knob both show.',to:()=>press('#fff','',{sc:.98,sh:1}),ab:1},
  {n:'Image 2',svg:()=>press('#fff','',{flip:1}),score:38,checks:[[0,'Repeats the main image from another angle'],[1,'1500 px'],[0,'Tells shoppers nothing new']],sug:'Make this slot a benefits infographic: insulated, 4-level filter, dishwasher safe, no glass.',to:()=>press('#eef6f6','Benefits')},
  {n:'Image 3',svg:()=>press('#f7f3ec','',{box:1}),score:31,checks:[[0,'Packaging shot, little buyer value'],[1,'1200 px'],[0,'No product in use']],sug:'Swap for a lifestyle shot: the press on a breakfast table with coffee being poured.',to:()=>press('#f3ece3','Lifestyle')},
  {n:'Image 4',svg:()=>press('#f1f1f1','',{flip:1,sc:.78}),score:29,checks:[[0,'800 px, under 1000 px so zoom is off'],[0,'Back view adds little'],[1,'Clean background']],sug:'Re-shoot at 2000 px as a dimensions image: height, width and “makes about 4 mugs”.',to:()=>press('#f1f1f1','34 oz')}];
-const MISSING=[['Slot 5','Comparison: insulated steel vs glass vs drip','Vs glass','#eef1f5'],['Slot 6','Close-up of the 4-level filter','Filter','#e9eef0'],['Slot 7','Brand story image','Our story','#f5eef0']];
-const ROUNDS=[{t:'Round 1',s:'Complete',a:['A: current main image',press('#fff','',{sc:.68})],b:['B: tighter crop, 85% fill',press('#fff','',{sc:.98,sh:1})],w:'b',r:'B won. Conversion 8.5% → 9.8% at 98% confidence after 8 weeks.'},
+let MISSING=[['Slot 5','Comparison: insulated steel vs glass vs drip','Vs glass','#eef1f5'],['Slot 6','Close-up of the 4-level filter','Filter','#e9eef0'],['Slot 7','Brand story image','Our story','#f5eef0']];
+let ROUNDS=[{t:'Round 1',s:'Complete',a:['A: current main image',press('#fff','',{sc:.68})],b:['B: tighter crop, 85% fill',press('#fff','',{sc:.98,sh:1})],w:'b',r:'B won. Conversion 8.5% → 9.8% at 98% confidence after 8 weeks.'},
  {t:'Round 2',s:'Running · week 3 of 8',a:['B: round 1 winner',press('#fff','',{sc:.98,sh:1})],b:['C: lid lifted to show the filter',press('#fff','',{sc:.9,lid:1,sh:1})],w:'',r:'Too early to call. Stopping on one lucky week gives false winners.'},
  {t:'Round 3',s:'Planned',a:['Winner of round 2',press('#fff','',{sc:.98,sh:1})],b:['D: front-on with soft reflection',press('#fff','',{sc:.96,sh:1,flip:1})],w:'',r:'Starts when round 2 ends. One change per round, so you know what worked.'}];
+const DEMO={CUR,OPT0,KW,COMP,PK,CURIMG,MISSING,ROUNDS};
 function Phi(z){const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
 function calc(){const sa=+$('#sa').value,ua=+$('#ua').value,sb=+$('#sb').value,ub=+$('#ub').value;
  if(!(sa>0&&sb>0)||ua<0||ub<0||ua>sa||ub>sb){$('#cres').innerHTML='<p style="color:var(--cl);margin:0">Check the numbers. Units can\'t be more than sessions.</p>';return}
@@ -582,15 +711,16 @@ function calc(){const sa=+$('#sa').value,ua=+$('#ua').value,sb=+$('#sb').value,u
  $('#cres').innerHTML=`<div class="grid res" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${(a*100).toFixed(1)}%</b><div class="sm mut">A conversion</div></div><div><b>${(b*100).toFixed(1)}%</b><div class="sm mut">B conversion</div></div><div><b>${lift>=0?'+':''}${lift.toFixed(1)}%</b><div class="sm mut">Lift</div></div><div><b>${Math.round(c*100)}%</b><div class="sm mut">Confidence B is better</div></div></div><p style="margin:12px 0 0;font-weight:600;color:${v[1]}">${v[0]}</p>`}
 function renderImages(){
  $('#ifrom').textContent=`${CURIMG.length} of 7 slots used`;
+ $('#imgsrc').textContent=LIVE?`The images currently on this listing, from ${MK[st.mk].d}. ListGlow can't see pixels, so background and text checks on the main image are yours to confirm.`:'Sample product with drawn stand-ins. Connect live data in Setup to audit your real images.';
  $('#iaudit').innerHTML=CURIMG.map((m,i)=>`<div class="card"><div class="ia">${m.svg()}<div><div class="row" style="justify-content:space-between"><h3 style="margin:0">${m.n}</h3><span class="tag ${m.score<50?'bad':''}">${m.score}/100</span></div><ul class="ck">${m.checks.map(c=>`<li class="${c[0]?'y':'x'}">${c[0]?'✓':'✗'} <span style="color:var(--ink)">${c[1]}</span></li>`).join('')}</ul></div></div><div class="sug"><div><b>Suggested:</b> ${m.sug}${m.ab?' <span class="tag">In A/B test</span>':''}<div style="margin-top:8px"><button class="cp" data-brief="${i}">Copy designer brief</button></div></div>${m.to()}</div></div>`).join('')
- +`<div class="card" style="border-style:dashed"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${MISSING.length} empty slots</h3><span class="tag bad">Missing</span></div>${MISSING.map(m=>`<div class="empt">${press(m[3],m[2])}<div><b>${m[0]}:</b> ${m[1]}</div></div>`).join('')}</div>`;
+ +`<div class="card" style="border-style:dashed"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${MISSING.length} empty slots</h3><span class="tag bad">Missing</span></div>${MISSING.map(m=>`<div class="empt">${LIVE?tile(m[2]):press(m[3],m[2])}<div><b>${m[0]}:</b> ${m[1]}</div></div>`).join('')}</div>`;
  $('#rounds').innerHTML=ROUNDS.map(r=>`<div class="card rd"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${r.t}</h3><span class="tag ${r.s==='Complete'?'':'gr'}">${r.s}</span></div><div class="vs"><div class="${r.w==='a'?'win':''}">${r.a[1]}</div><b class="mut">vs</b><div class="${r.w==='b'?'win':''}">${r.b[1]}</div></div><div class="sm">${r.a[0]}<br>${r.b[0]}</div><p class="sm mut" style="margin:8px 0 0">${r.r}</p></div>`).join('');
  $('#abrules').innerHTML=['Manage Your Experiments can test the main image, title, bullets, description and A+ Content. It needs Brand Registry and enough traffic on the ASIN.','Amazon recommends running each experiment 8–10 weeks.','Secondary images can\'t be split-tested there, so they\'re judged on sessions and conversion before vs after. That is weaker evidence, and the app says so.','One change per round. The winner becomes the next round\'s control.','Every variant is checked against main image rules before it is queued.','Optional: paid shopper-preference polls can screen variants before a live test.'].map(x=>`<li style="margin-bottom:8px">${x}</li>`).join('');
  calc();
 }
 $('#calc').addEventListener('input',calc);$('#calc').addEventListener('submit',e=>e.preventDefault());
 $('#iaudit').addEventListener('click',e=>{const b=e.target.closest('[data-brief]');if(!b)return;const m=CURIMG[+b.dataset.brief];
- copy(`IMAGE BRIEF: BrewNest French Press 34 oz (${st.asin}, ${MK[st.mk].d})\nSlot: ${m.n}\nProblems: ${m.checks.filter(c=>!c[0]).map(c=>c[1]).join('; ')}\nChange: ${m.sug}\nSpecs: at least 2000 px on the longest side, JPEG or PNG.${m.ab?'\nMain image rules: pure white background (RGB 255,255,255), product fills about 85% of frame, no text, logos, badges or props.':''}`)});
+ copy(`IMAGE BRIEF: ${INS.name} (${st.asin}, ${MK[st.mk].d})\nSlot: ${m.n}\nProblems: ${m.checks.filter(c=>!c[0]).map(c=>c[1]).join('; ')}\nChange: ${m.sug}\nSpecs: at least 2000 px on the longest side, JPEG or PNG.${m.ab?'\nMain image rules: pure white background (RGB 255,255,255), product fills about 85% of frame, no text, logos, badges or props.':''}`)});
 
 /* ---------- rank tracker ---------- */
 const day=d=>{const x=new Date();x.setDate(x.getDate()-d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
@@ -648,13 +778,14 @@ function route(){let h=location.hash.slice(1);const inn=U&&U.loggedIn;
  const v=APPV.includes(h)?h:'overview';showPub(null);
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
  document.querySelectorAll('#nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+v;a.classList.toggle('on',on);if(on&&innerWidth<900)a.scrollIntoView({inline:'center',block:'nearest'})});
- if(v==='preview')renderPreview();if(v==='tracker')requestAnimationFrame(drawChart);if(v==='products')renderProducts();if(v==='account')renderAccount();window.scrollTo(0,0)}
+ if(v==='preview')renderPreview();if(v==='tracker')requestAnimationFrame(drawChart);if(v==='products')renderProducts();if(v==='account')renderAccount();if(v==='setup'||v==='blueprint')renderApi();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 function chrome(){const p=plan();document.body.dataset.plan=p;renderKw();if(!U)return;
  $('#planb').textContent=PLANS[p].n+' plan';$('#upg').hidden=p!=='free';$('#av').textContent=(U.name||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()}
 function renderProducts(){const l=LIM();$('#plimit').textContent=`${U.products.length} of ${l.asins} ASINs used on the ${PLANS[plan()].n} plan.`;
- $('#ptable').innerHTML='<thead><tr><th></th><th>Product</th><th>Marketplace</th><th class="n">Health score</th><th>Last audit</th><th></th></tr></thead>'+(U.products.length?U.products.map((p,i)=>`<tr><td style="width:56px">${press().replace('<svg','<svg style="width:44px;height:44px;border-radius:8px;border:1px solid var(--line)"')}</td><td><b>${p.asin==='B0DEMO7K3P'?'BrewNest French Press 34 oz':'Sample product (demo data)'}</b><div class="sm mut">${esc(p.asin)}</div></td><td>${MK[p.mk].d}</td><td class="n"><span class="tag bad">${score(CUR).all}/100</span></td><td>${esc(p.date)}</td><td><button class="cp" data-open="${i}">Open</button></td></tr>`).join(''):'<tr><td colspan="6" class="mut">No products yet. Add your first ASIN.</td></tr>')}
-$('#ptable').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;const p=U.products[+b.dataset.open];st.asin=p.asin;st.mk=p.mk;$('#asin').value=p.asin;$('#mk').value=p.mk;renderAll();location.hash='overview'});
+ $('#ptable').innerHTML='<thead><tr><th></th><th>Product</th><th>Marketplace</th><th class="n">Health score</th><th>Last audit</th><th></th></tr></thead>'+(U.products.length?U.products.map((p,i)=>`<tr><td style="width:56px">${(()=>{const L=store.get(liveKey(p.asin,p.mk));return L&&L.product.images[0]?pimg(L.product.images[0]):press()})().replace('<svg','<svg style="width:44px;height:44px;border-radius:8px;border:1px solid var(--line)"')}</td><td><b>${p.asin==='B0DEMO7K3P'?'BrewNest French Press 34 oz (sample)':esc((store.get(liveKey(p.asin,p.mk))||{product:{title:'Not analyzed yet'}}).product.title.slice(0,70))}</b><div class="sm mut">${esc(p.asin)}</div></td><td>${MK[p.mk].d}</td><td class="n">${p.asin==='B0DEMO7K3P'||store.get(liveKey(p.asin,p.mk))?'<span class="tag">Open to view</span>':'<span class="tag gr">Not analyzed</span>'}</td><td>${esc(p.date)}</td><td><button class="cp" data-open="${i}">Open</button></td></tr>`).join(''):'<tr><td colspan="6" class="mut">No products yet. Add your first ASIN.</td></tr>')}
+$('#ptable').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;const p=U.products[+b.dataset.open];st.asin=p.asin;st.mk=p.mk;$('#asin').value=p.asin;$('#mk').value=p.mk;const L=store.get(liveKey(p.asin,p.mk));
+ if(L)applyLive(L);else if(apiCfg()&&p.asin!=='B0DEMO7K3P'){location.hash='analyzer';analyzeLive(p.asin,p.mk,null).catch(()=>{});return}else applyDemo();renderAll();location.hash='overview'});
 function renderAccount(){const l=LIM(),kc=new Set(ranks.map(r=>r.k)).size;
  $('#prof').innerHTML=`<div class="row"><span class="av">${$('#av').textContent}</span><div><b>${esc(U.name)}</b><div class="sm mut">${esc(U.email)}</div></div></div>`;
  const m=(lab,u,t)=>`<div class="meter"><div class="row"><span>${lab}</span><span>${u} / ${t.toLocaleString()}</span></div><div class="bar ${u>t?'bad':''}"><i style="width:${Math.min(100,u/t*100)}%"></i></div></div>`;
@@ -686,9 +817,11 @@ $('#onext').addEventListener('click',()=>{const a=$('#oasin').value.trim().toUpp
 $('#fonb').addEventListener('submit',e=>{e.preventDefault();const a=$('#oasin').value.trim().toUpperCase(),mk=document.querySelector('[name=omk]:checked').value;
  $('#ob2').hidden=true;$('#ob3').hidden=false;$('#d3').classList.add('on');const S=['Validating ASIN','Fetching catalog data','Scoring the listing','Finding keyword opportunities','Comparing competitors','Drafting your blueprint'];let i=0;
  const tick=()=>{$('#osteps').innerHTML=S.map((s,j)=>`<div style="padding:4px 0;color:${j<i?'var(--ok)':'inherit'}">${j<i?'✓':'·'} ${s}</div>`).join('');if(i<S.length){i++;setTimeout(tick,330)}else{
-  U.goals=[...document.querySelectorAll('.goals input:checked')].map(x=>x.value);U.products=[{asin:a,mk,date:today()}];U.onboarded=true;saveU();pend=null;st.asin=a;st.mk=mk;$('#asin').value=a;$('#mk').value=mk;renderAll();location.hash='overview';toast('Audit ready. In this demo every ASIN shows sample data.')}};tick()});
+  U.goals=[...document.querySelectorAll('.goals input:checked')].map(x=>x.value);U.products=[{asin:a,mk,date:today()}];U.onboarded=true;saveU();pend=null;st.asin=a;st.mk=mk;$('#asin').value=a;$('#mk').value=mk;
+  if(apiCfg()){location.hash='analyzer';analyzeLive(a,mk,null).then(()=>{location.hash='overview'}).catch(()=>{})}else{applyDemo();renderAll();location.hash='overview';toast('Showing sample data. Connect live data in Setup.')}}};tick()});
 
 if(U&&U.loggedIn&&U.products&&U.products[0]){st.asin=U.products[0].asin;st.mk=U.products[0].mk;$('#asin').value=st.asin;$('#mk').value=st.mk}
+{const cur=store.get('as-cur');if(cur&&U&&U.loggedIn&&U.products.some(p=>p.asin===cur.asin&&p.mk===cur.mk)){st.asin=cur.asin;st.mk=cur.mk;$('#asin').value=st.asin;$('#mk').value=st.mk}const L=store.get(liveKey(st.asin,st.mk));if(L)applyLive(L)}
 chrome();renderAll();renderRanks();route();
 }
 </script>

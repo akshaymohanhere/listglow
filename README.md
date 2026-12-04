@@ -4,11 +4,11 @@ Amazon listing audit and organic growth tool for US, UK and Canada sellers. Past
 
 ## Status
 
-This is a front-end demo in a single file (`index.html`):
-
-- Every ASIN shows the same sample product.
-- Accounts and plans are stored only in the visitor's browser.
-- No payments are taken and nothing is published to Amazon.
+- `index.html`: the whole website and app in one file, published with GitHub Pages.
+- `worker/worker.js`: a Cloudflare Worker that fetches real Amazon data from DataForSEO and, optionally, writes AI listing drafts.
+- Without the worker connected, the app shows a sample product. With it connected, every screen uses the real ASIN's data.
+- **To connect real data, follow [SETUP.md](SETUP.md).**
+- Accounts and plans are still stored in each visitor's browser. No payments are taken and nothing is published to Amazon.
 
 ## Run it
 
@@ -23,8 +23,8 @@ Settings → Pages → Source: "Deploy from a branch" → Branch `main`, folder 
 | Piece | Service |
 |---|---|
 | Accounts and database | Backend server (e.g. Node or Python) with Postgres or SQLite |
-| Product data and images | Amazon Selling Partner API (Catalog Items) |
-| Search volumes and ranks | DataForSEO Amazon Labs (paid) |
+| Product data and images | DataForSEO Amazon API via `worker/worker.js` (done) |
+| Search volumes and ranks | DataForSEO Amazon Labs via the worker (done) |
 | Payments | Stripe Checkout |
 | Main image A/B tests | Amazon Manage Your Experiments (Brand Registry) |
 
