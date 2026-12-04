@@ -262,13 +262,20 @@ a.btn.pri{background:var(--co);color:#fff;border-color:var(--co);box-shadow:0 6p
 <style>.fld{margin-bottom:18px}.fld .row{justify-content:space-between;margin-bottom:6px}.cnt{font-size:13px;color:var(--mut);white-space:nowrap}.cnt.over{color:var(--cl);font-weight:600}.cp{min-height:36px;padding:0 12px;font-size:14px}</style>
 <section class="view" id="v-blueprint">
   <h1>AI Listing Blueprint</h1>
+  <p class="mut" style="max-width:70ch">Everything to change, the information your listing is missing, and a complete listing ready to copy into Seller Central.</p>
+  <style>.chg{padding-left:0;list-style:none;margin:0}.chg li{padding:10px 0;border-top:1px solid var(--line)}.chg label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;cursor:pointer;font-weight:400}.chg input{width:20px;min-height:20px;margin-top:3px}.chg input:checked+span{opacity:.5;text-decoration:line-through}
+  .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}.fl{font-size:14px;font-weight:600}.fl input,.fl textarea{margin-top:6px;font-weight:400}.fl .tag{font-size:11px;padding:1px 7px}</style>
+  <div class="card" id="chg" style="margin-bottom:16px"></div>
+  <div class="card" id="factsCard" style="margin-bottom:16px"></div>
+  <h2 style="margin-top:24px">Your complete listing</h2>
   <div class="row" style="margin-bottom:14px"><span class="tag">Draft, not published</span><span class="mut sm" id="bscore"></span><button class="cp" id="copyAll">Copy entire listing</button><button class="cp" id="resetBp">Reset draft</button><button class="cp pri" id="aiRw" hidden>Rewrite with AI</button></div>
   <div class="grid g2">
     <div class="card" id="bpEdit"></div>
     <div>
       <div class="card" style="margin-bottom:16px"><h3>Keyword placements</h3><div class="scroll"><table class="stack" id="kplace"></table></div></div>
-      <div class="card" style="margin-bottom:16px"><h3>A+ Content recommendations</h3><ol id="aplus"></ol></div>
-      <div class="card"><h3>FAQ suggestions</h3><div id="faq"></div></div>
+      <div class="card" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Item details</h3><button class="cp" type="button" id="cpSpecs">Copy</button></div><div class="scroll" style="margin-top:8px"><table class="stack" id="specs"></table></div></div>
+      <div class="card" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">A+ Content copy</h3><button class="cp" type="button" id="cpAplus">Copy</button></div><div id="aplus" style="margin-top:10px"></div></div>
+      <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">FAQ answers</h3><button class="cp" type="button" id="cpFaq">Copy</button></div><div id="faq" style="margin-top:10px"></div></div>
     </div>
   </div>
 </section>
@@ -536,8 +543,8 @@ function applyLive(d){
  while(bl.length<5)bl.push(`ADD A KEY BENEFIT – Describe one real benefit shoppers care about${missB[bl.length]?` and work in “${missB[bl.length]}”`:''}. Use only claims you can support.`);
  const used=new Set(tok(p.title+' '+bl.join(' ')));const back=[];
  for(const k of KW)for(const w of tok(k[0]))if(!used.has(w)&&!brandsTok.has(w)&&!back.includes(w)&&bytes([...back,w].join(' '))<=249)back.push(w);
- OPT0={title:add.length?t+' – '+add.join(', '):t,bullets:bl,desc:p.description||`Write 2–3 short paragraphs: what ${p.brand||'the product'} is, who it's for, the main benefits in plain words, and what's in the box. If you use A+ Content, Amazon may show that instead of this description.`,backend:back.join(' '),images:7,aplus:true};
- opt=Object.assign(structuredClone(OPT0),store.get(optKey())||{});
+ {const B=buildListing(deriveFacts());OPT0={title:B.title,bullets:B.bullets,desc:B.desc,backend:B.backend,images:7,aplus:true}}
+ {const sv=store.get(optKey());opt=Object.assign(structuredClone(OPT0),sv&&!JSON.stringify(sv).includes('ADD A KEY BENEFIT')?sv:{})}
  // insights
  const c=score(CUR);const mr=med(comp.map(x=>x.rating)),mv=med(comp.map(x=>x.reviews)),mp=med(comp.map(x=>x.price));
  const top5=KW.slice(0,5).map(k=>k[0]),miss5=top5.filter(k=>!covers(k,p.title));
@@ -673,6 +680,121 @@ function takeClipHash(){if(!location.hash.startsWith('#clip='))return false;let 
  if(!(U&&U.loggedIn&&U.onboarded)){store.set('as-clip-pending',c);location.hash=U&&U.loggedIn?'welcome':'signup';return true}
  route();setTimeout(()=>handleClip(c),0);return true}
 
+/* ---------- perfect-listing builder (free, rule-based, facts only) ---------- */
+const DEMO_DETAILS=[['Capacity','34 fl oz (1 L)'],['Material','18/8 stainless steel'],['Product Dimensions','4.9 x 6.7 x 9.6 inches'],['Item Weight','1.6 pounds'],['Color','Silver']];
+const curP=()=>LIVE?LIVE.product:{title:CUR.title,brand:CUR.brand,bullets:CUR.bullets,description:CUR.desc,details:DEMO_DETAILS,images:new Array(4),videos:null,aplus:false,categories:['Home & Kitchen','Coffee Makers','French Presses'],price:29.99,currency:'USD'};
+const seedOf=()=>LIVE?LIVE.seed:'french press';
+const ATTRS=[['brand','Brand',1],['product','Product type',1],['size','Size / capacity',1],['color','Color',1],['material','Material',1],['count','Number of items',1],['included','What\'s in the box',1],['features','Key features (comma-separated)',1],['uses','Recommended uses (comma-separated)',1],['audience','Who it\'s for',1],['care','Care instructions',0],['dims','Item dimensions',0],['weight','Item weight',0],['model','Model number',0],['manufacturer','Manufacturer',0],['origin','Country of origin',0],['warranty','Warranty',0],['about','About your brand (1–2 sentences)',0]];
+const factKey=()=>`as-facts-${st.mk}-${st.asin}`;
+const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
+const endDot=s=>{s=(s||'').trim();return s?/[.!?]$/.test(s)?s:s+'.':''};
+const lc=s=>(s||'').replace(/^[A-Z][a-z]/,m=>m.toLowerCase());
+const joinList=a=>a.length<=1?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function parseBullet(b){const m=String(b).split(/\s[–—-]\s|:\s/);let lead=m[0].replace(/[【】\[\]]/g,'').trim(),detail=m.slice(1).join(' – ').trim();
+ if(!detail||lead.split(/\s+/).length>6){const w=String(b).replace(/[【】\[\]]/g,'').trim().split(/\s+/);lead=w.slice(0,3).join(' ');detail=String(b).replace(/[【】\[\]]/g,'').trim()}
+ if(lead===lead.toUpperCase())lead=tc(lead.toLowerCase());return{lead:lead.replace(/[.:,;]+$/,''),detail:detail.replace(/^[,;:\s]+/,'')}}
+function deriveFacts(){const p=curP(),det=p.details||[],f=re=>{const r=det.find(x=>re.test(x[0]));return r?String(r[1]).trim():''};
+ const text=(p.title+' '+(p.bullets||[]).join(' ')+' '+(p.description||'')).toLowerCase();
+ const sizeM=p.title.match(/\b\d+(?:\.\d+)?\s?(?:fl\.?\s?oz|oz|ounces?|ml|liters?|litres?|l|gallons?|qt|quarts?|inch(?:es)?|in|cm|mm|ft|feet|lbs?|pounds?|kg|g|pack|count|pcs|pieces)\b/i);
+ const COLORS=['rose gold','black','white','silver','grey','gray','blue','navy','red','green','pink','purple','yellow','orange','brown','beige','gold','clear','teal','olive','charcoal','cream'];
+ const colorT=COLORS.find(c=>new RegExp('\\b'+c+'\\b','i').test(p.title));
+ const leads=(p.bullets||[]).filter(b=>b&&!/^ADD A KEY/.test(b)).map(b=>parseBullet(b).lead).filter(l=>l.split(/\s+/).length<=5);
+ const USEW=['camping','hiking','gym','office','travel','school','kitchen','home','outdoor','car','sports','running','yoga','beach','picnic','work','party','garden','fishing','cycling','commuting'];
+ const kwText=KW.map(k=>k[0]).join(' ');const uses=USEW.filter(w=>new RegExp('\\b'+w+'\\b').test(text+' '+kwText));
+ const aud=/\bkids?\b|children|toddler/.test(text)?'Kids':/\bwomen\b/.test(text)?'Women':/\bmen\b/.test(text)?'Men':'Adults';
+ const careT=/dishwasher/.test(text)?'Dishwasher safe':/hand wash/.test(text)?'Hand wash':/machine wash/.test(text)?'Machine washable':'';
+ const pick=(v,src)=>({v:v||'',src:v?src:''});
+ const prodT=tc(seedOf());const sizeL=f(/capacity|volume|^size$/i);
+ const F={brand:pick(p.brand||f(/^brand/i),'listing'),product:pick(prodT,'suggested'),size:sizeL?pick(sizeL,'listing'):pick(sizeM?sizeM[0]:'','suggested'),
+  color:f(/colou?r/i)?pick(f(/colou?r/i),'listing'):pick(colorT?tc(colorT):'','suggested'),material:pick(f(/material/i),'listing'),
+  count:f(/number of (items|pieces)|unit count|item count|package quantity/i)?pick(f(/number of (items|pieces)|unit count|item count|package quantity/i),'listing'):pick('1','suggested'),
+  included:f(/included|components|contents|in the box/i)?pick(f(/included|components|contents|in the box/i),'listing'):pick(`1 x ${prodT}`,'suggested'),
+  features:f(/special feature/i)?pick(f(/special feature/i),'listing'):pick(leads.slice(0,4).join(', '),'suggested'),
+  uses:f(/recommended uses|uses for/i)?pick(f(/recommended uses|uses for/i),'listing'):pick(uses.slice(0,4).map(cap).join(', '),'suggested'),
+  audience:f(/target audience|age range/i)?pick(f(/target audience|age range/i),'listing'):pick(aud,'suggested'),
+  care:f(/care instruction|wash/i)?pick(f(/care instruction|wash/i),'listing'):pick(careT,'suggested'),
+  dims:pick(f(/dimension/i).split(';')[0],'listing'),weight:pick(f(/weight/i)||(f(/dimension/i).split(';')[1]||'').trim(),'listing'),model:pick(f(/model/i),'listing'),
+  manufacturer:f(/manufacturer/i)?pick(f(/manufacturer/i),'listing'):pick(p.brand,'suggested'),origin:pick(f(/country of origin/i),'listing'),warranty:pick(f(/warranty/i),'listing'),about:pick('','')};
+ const saved=store.get(factKey())||{};for(const k in saved)if(F[k]&&saved[k]!=null&&saved[k]!==F[k].v)F[k]={v:saved[k],src:saved[k]?'you':''};
+ return F}
+const BEN=[[/insulat|vacuum|thermal|double.?wall/,'Helps hold temperature for longer'],[/stainless|steel|alumin|metal/,'Sturdy construction made for everyday use'],[/leak.?proof|leak|spill|airtight|seal/,'A secure seal helps prevent leaks and spills'],[/dishwasher/,'Less time scrubbing, more time using it'],[/portable|lightweight|compact|foldable|travel/,'Light and compact enough to take anywhere'],[/adjustable/,'Adjusts to fit the way you use it'],[/non.?slip|grip/,'A secure grip for confident handling'],[/gift/,'Makes a thoughtful gift']];
+function buildListing(F){const p=curP(),v=k=>(F[k]&&F[k].v||'').trim(),list=k=>v(k).split(/\s*,\s*/).filter(Boolean);
+ const brand=v('brand'),product=v('product')||tc(seedOf()),size=v('size'),color=v('color'),material=v('material'),count=parseInt(v('count'))||1,uses=list('uses').map(u=>u.toLowerCase()),care=v('care'),aud=v('audience');
+ const srcB=(p.bullets||[]).filter(b=>b&&!/^ADD A KEY/.test(b)).map(parseBullet);
+ const feats=list('features');const usedBen=new Set();
+ const benefitFor=t=>{t=t.toLowerCase();for(const[re,s] of BEN){if(re.test(t)&&!usedBen.has(s)){usedBen.add(s);return s}}return''};
+ const usesS=uses.length?`Ideal for ${joinList(uses.slice(0,4))}.`:'';
+ const allTxt=(p.title+' '+(p.bullets||[]).join(' ')+' '+(p.description||'')).toLowerCase();
+ const pool=[()=>usesS];const poolUsed=new Set();
+ const extend=(body,minLen)=>{for(let i=0;i<pool.length&&body.length<minLen;i++){if(poolUsed.has(i))continue;const x=pool[i]();if(!x||body.toLowerCase().includes(x.toLowerCase().slice(0,18)))continue;poolUsed.add(i);body+=' '+endDot(x)}return body};
+ const mk=(lead,parts,minLen=150)=>{let body=parts.map(endDot).filter(Boolean).join(' ');if(body.length<minLen){const b=benefitFor(body+' '+lead);if(b)body+=' '+endDot(b)}body=extend(body,minLen);
+  let s=`${lead.toUpperCase()} – ${body}`;if(s.length>250){const cut=s.slice(0,250);s=cut.slice(0,Math.max(cut.lastIndexOf('. ')+1,cut.lastIndexOf(' '))).trim();if(!/[.!?]$/.test(s))s+='.'}return s};
+ const bullets=[];const featSrc=srcB.length?srcB:feats.map(x=>({lead:x,detail:''}));
+ featSrc.slice(0,3).forEach((b,i)=>{const own=b.detail&&b.detail!==b.lead?cap(b.detail):'';bullets.push(mk(b.lead,[own||benefitFor(b.lead)||`${tc(b.lead)} you'll notice every day`]))});
+ const txtAll=bullets.join(' ').toLowerCase();
+ if(material&&!txtAll.includes(material.toLowerCase().split(' ').pop()))bullets.push(mk(`${material.split(/\s+/).slice(-2).join(' ')} build`,[`Made from ${material.toLowerCase()} for dependable everyday use`,care?`${care}`:'']));
+ if(size)bullets.push(mk('Size & capacity',[`${size}${v('dims')?`, measuring ${v('dims')}`:''}${v('weight')?`, weighing ${v('weight')}`:''}`,uses.length?`Sized for ${joinList(uses.slice(0,3))}`:'']));
+ bullets.push(mk('What\'s in the box',[v('included')||`${count} x ${product}`,aud?`A practical choice for ${aud.toLowerCase()}${uses.length?` who enjoy ${joinList(uses.slice(0,2))}`:''}`:'',v('warranty')?`Backed by ${v('warranty')}`:'']));
+ featSrc.slice(3).forEach(b=>{if(bullets.length<5)bullets.push(mk(b.lead,[b.detail&&b.detail!==b.lead?cap(b.detail):benefitFor(b.lead)]))});
+ if(bullets.length<5&&care&&!bullets.join(' ').includes(care))bullets.splice(Math.min(3,bullets.length),0,mk('Easy care',[care,'Simple to keep looking its best']));
+ while(bullets.length<5&&feats[bullets.length])bullets.splice(bullets.length-1,0,mk(feats[bullets.length],[benefitFor(feats[bullets.length])||`${tc(feats[bullets.length])} for everyday use`]));
+ while(bullets.length<5)bullets.splice(bullets.length-1,0,mk('Everyday use',[`${product} made for daily use at home, at work or on the go`]));
+ const B5=bullets.slice(0,5);
+ // title: brand + product + size, key features, material, top missing keywords, color, pack
+ const PROMO=/\b(best|top.?rated|#1|sale|free shipping|guaranteed|cheapest|hot item)\b/gi;const clean=s=>s.replace(PROMO,'').replace(/[!$?_{}^¬¦*]/g,'').replace(/\s{2,}/g,' ').trim();
+ const tSize=(p.title.match(/\b\d+(?:\.\d+)?\s?(?:fl\.?\s?oz|oz|ounces?|ml|liters?|litres?|l|gallons?|qt|inch(?:es)?|in|cm|mm|ft|lbs?|pounds?|kg|g|pack|count|pcs|pieces)\b/i)||[])[0]||size;
+ let head=[brand,product].filter(Boolean).join(' ');if(tSize&&!head.toLowerCase().includes(tSize.toLowerCase()))head+=' '+tSize;
+ const extras=[];const wc={};const addW=s=>tok(s).forEach(w=>wc[w]=(wc[w]||0)+1);addW(head);
+ const tryAdd=s=>{s=clean(s);if(!s)return;const t=tok(s);const have=new Set(tok(head+' '+extras.join(' ')));const fresh=t.filter(w=>!have.has(w));if(!fresh.length||fresh.length<t.length/2)return;if(t.some(w=>(wc[w]||0)>=2))return;const next=`${head}, ${[...extras,s].join(', ')}${color?` – ${color}`:''}`;if(next.length>190)return;extras.push(s);addW(s)};
+ feats.slice(0,2).forEach(x=>tryAdd(tc(x)));if(material)tryAdd(tc(material));
+ {const have=()=>new Set(tok(head+' '+extras.join(' ')));const ot=wds(p.title).filter(w=>!tok(brand).includes(w));let run=[];const flush=()=>{const ph=run.join(' ');run=[];if(ph&&!/^\d|^(oz|ml|in|cm|inch|inches|ounces?|fl)$/.test(ph))tryAdd(tc(ph))};for(const w of ot){if(w.length>1&&!STOPW.has(w)&&!have().has(w)&&!/^\d/.test(w)&&!/^(oz|ml|fl|ounces?|in|cm)$/.test(w))run.push(w);else flush()}flush()}
+ (LIVE&&LIVE.source==='clip'?KW.filter(k=>k[1]==='Competitor'):KW.filter(k=>k[3]>=60)).slice(0,6).forEach(k=>tryAdd(tc(k[0])));if(count>1)tryAdd(`Pack of ${count}`);
+ const title=clean(`${head}${extras.length?', '+extras.join(', '):''}${color&&!head.toLowerCase().includes(color.toLowerCase())?` – ${color}`:''}`);
+ // description
+ const fl=feats.slice(0,4).map(x=>x.split(' ').map(w=>/^[A-Z0-9/-]{2,}$/.test(w)?w:w.toLowerCase()).join(' '));
+ const d0=srcB[0]&&srcB[0].detail&&srcB[0].detail!==srcB[0].lead?cap(srcB[0].detail):'';
+ const desc=[`${[brand,product].filter(Boolean).join(' ')}${size?` (${size})`:''}${fl[0]?` with ${fl[0]}`:''}. ${endDot(d0)}`.trim(),
+  `${fl.length?`Key features: ${joinList(fl)}.`:''}${material&&!fl.join(' ').includes(material.toLowerCase())?` Made from ${material.toLowerCase()}.`:''}${care?` ${endDot(care)}`:''}`.trim(),
+  `${usesS} What's in the box: ${v('included')||`${count} x ${product}`}.`.trim()].filter(Boolean).join('\n\n');
+ // backend search terms
+ const brandsTok=new Set([...tok(brand),...((LIVE&&LIVE.competitors)||[]).map(c=>tok(c.title)[0]).filter(Boolean)]);
+ const used=new Set(tok(title+' '+B5.join(' ')));const back=[];
+ const SYN={bottle:'flask canteen jug',tumbler:'cup mug travel',mug:'cup',cup:'mug',bag:'tote pouch',backpack:'rucksack daypack',insulated:'thermal thermos',stainless:'metal',leakproof:'spill proof',kids:'children child boys girls',women:'ladies womens',men:'mens',dog:'puppy pet',cat:'kitten pet',phone:'smartphone mobile cell',charger:'charging adapter',lamp:'light',sofa:'couch',pan:'skillet',press:'cafetiere plunger',organizer:'storage holder',shoes:'sneakers footwear',shirt:'tee top',jacket:'coat',knife:'blade',towel:'cloth',pillow:'cushion',blanket:'throw',vacuum:'cleaner',headphones:'earphones headset',speaker:'audio',watch:'smartwatch',toy:'game gift',bike:'bicycle cycling',yoga:'fitness exercise',gym:'workout fitness'};
+ const synW=[...new Set(tok(product+' '+seedOf()))].flatMap(w=>(SYN[w]||SYN[w.replace(/s$/,'')]||'').split(' ')).filter(Boolean);
+ const pool2=[...KW.map(k=>k[0]),...uses,aud,...synW,...tok(p.title)];for(const k of pool2)for(const w of tok(k))if(!used.has(w)&&!brandsTok.has(w)&&!back.includes(w)&&!/^\d+$/.test(w)&&bytes([...back,w].join(' '))<=249)back.push(w);
+ // item details, A+, FAQ
+ const specs=ATTRS.filter(a=>!['about'].includes(a[0])&&v(a[0])).map(a=>[a[0]==='features'?'Special features':a[1].replace(/ \(comma-separated\)/,''),v(a[0])]);
+ const pb=B5.map(parseBullet);
+ const aplus=[{h:`${[brand,product].filter(Boolean).join(' ')}`,b:endDot(d0||(feats[0]?`${tc(feats[0])}, built for everyday use`:''))},...pb.slice(0,3).map(x=>({h:tc(x.lead.toLowerCase()),b:x.detail})),{h:`About ${brand||'our brand'}`,b:v('about')||null}];
+ const faq=[[`What size is it?`,[size,v('dims')].filter(Boolean).join(', ')],['What is it made of?',material],['How much does it weigh?',v('weight')],['What\'s included?',v('included')],['How do I clean it?',care],['Is there a warranty?',v('warranty')]].filter(q=>q[1]);
+ return{title,bullets:B5,desc,backend:back.join(' '),specs,aplus,faq}}
+function changesList(F,L){const p=curP(),out=[],v=k=>(F[k]&&F[k].v||'').trim();const where='Seller Central → Inventory → Manage All Inventory → Edit →';
+ const addKw=KW.filter(k=>k[3]>=60&&covers(k[0],L.title)&&!covers(k[0],p.title)).slice(0,3).map(k=>'“'+k[0]+'”');
+ if(L.title!==p.title)out.push(['Replace the title',`${p.title.length} → ${L.title.length} characters.${addKw.length?` Adds ${addKw.join(', ')}.`:''}`,`${where} Product details → Item name`]);
+ const nb=(p.bullets||[]).filter(Boolean).length;out.push([nb<5?`Add ${5-nb} bullet point${5-nb>1?'s':''} and rewrite the rest`:'Rewrite all 5 bullet points',nb?`Yours average ${Math.round((p.bullets||[]).join('').length/nb)} characters. The new ones are ${Math.round(L.bullets.join('').length/5)} with a clear lead-in each.`:'Your listing has no bullet points.',`${where} Description → Bullet points`]);
+ out.push([(p.description||'').length<300?'Add a product description':'Replace the description',p.aplus?'You have A+ Content, which replaces it on most pages, but it still helps mobile shoppers and search.':'Shoppers on mobile see it near the top.',`${where} Description → Product description`]);
+ out.push(['Add backend search terms',`${bytes(L.backend)} of 249 bytes, words that aren't already in your title or bullets.`,`${where} Keywords → Search terms`]);
+ const miss=ATTRS.filter(a=>a[2]&&!v(a[0])).map(a=>a[1].replace(/ \(comma-separated\)/,''));const sug=ATTRS.filter(a=>F[a[0]]&&F[a[0]].src==='suggested').length;
+ if(miss.length||sug)out.push([`Fill in item details`,`${miss.length?`Missing: ${miss.join(', ')}. `:''}${sug?`${sug} filled in by ListGlow, so please confirm them below.`:''}`,`${where} Product details / More details`]);
+ const ni=(p.images||[]).length;if(ni<7)out.push([`Add ${7-ni} image${7-ni>1?'s':''}`,`${ni} of 7 image slots used. Designs are ready in Product Image Studio.`,`${where} Images`]);
+ if(!p.aplus)out.push(['Create A+ Content','Use the A+ copy on this page. Needs Brand Registry.','Seller Central → Advertising → A+ Content Manager']);
+ if(p.videos===0)out.push(['Add a product video','A short demo video helps shoppers decide.','Seller Central → Catalog → Upload & manage videos']);
+ return out}
+let BUILT=null;
+function renderBuilder(){const F=deriveFacts();BUILT=buildListing(F);const ch=changesList(F,{...BUILT,title:opt.title,bullets:opt.bullets,backend:opt.backend});
+ const doneK=`as-done-${st.mk}-${st.asin}`,done=store.get(doneK)||{};
+ $('#chg').innerHTML=`<div class="row" style="justify-content:space-between"><h3 style="margin:0">Changes to make (${ch.length})</h3><span class="sm mut">${Object.values(done).filter(Boolean).length} done</span></div><p class="sm mut" style="margin:4px 0 10px">Work top to bottom. Menu names in Seller Central can vary slightly.</p><ol class="chg">${ch.map((c,i)=>`<li><label><input type="checkbox" data-done="${esc(c[0])}" ${done[c[0]]?'checked':''}><span><b>${esc(c[0])}.</b> ${esc(c[1])}<br><span class="sm mut">${esc(c[2])}</span></span></label></li>`).join('')}</ol>`;
+ $('#chg').querySelectorAll('[data-done]').forEach(cb=>cb.onchange=()=>{const d=store.get(doneK)||{};d[cb.dataset.done]=cb.checked;store.set(doneK,d);renderBuilder()});
+ const req=ATTRS.filter(a=>a[2]),missN=req.filter(a=>!F[a[0]].v).length,sugN=ATTRS.filter(a=>F[a[0]].src==='suggested').length;
+ const badge={listing:'<span class="tag">From listing</span>',suggested:'<span class="tag" style="background:var(--warnbg,#fff4dc);color:var(--warn)">Suggested: confirm</span>',you:'<span class="tag">Added by you</span>','':'<span class="tag bad">Missing</span>'};
+ $('#factsCard').innerHTML=`<div class="row" style="justify-content:space-between"><h3 style="margin:0">Product information</h3><span class="tag ${missN?'bad':''}">${missN?`${missN} required missing`:'All required filled'}${sugN?` · ${sugN} to confirm`:''}</span></div><p class="sm mut" style="margin:4px 0 12px">ListGlow filled what it could from your listing. Check the suggestions, add anything missing, then build. Only these facts go into your listing, so nothing is made up.</p>
+ <div class="fgrid">${ATTRS.map(a=>`<label class="fl"><span class="row" style="justify-content:space-between;gap:6px"><span>${esc(a[1])}${a[2]?'':' <span class="mut sm">(optional)</span>'}</span>${badge[F[a[0]].src]||''}</span>${a[0]==='about'?`<textarea data-fact="${a[0]}" rows="2">${esc(F[a[0]].v)}</textarea>`:`<input data-fact="${a[0]}" value="${esc(F[a[0]].v)}" autocomplete="off">`}</label>`).join('')}</div>
+ <div class="row" style="margin-top:12px"><button class="pri" type="button" id="buildL">Build my listing</button><span class="sm mut">Replaces the draft below with a complete listing built from this information.</span></div>`;
+ $('#buildL').onclick=()=>{const s={};document.querySelectorAll('[data-fact]').forEach(el=>{s[el.dataset.fact]=el.value.trim()});store.set(factKey(),s);const B=buildListing(deriveFacts());OPT0={...OPT0,title:B.title,bullets:B.bullets,desc:B.desc,backend:B.backend,images:7,aplus:true};opt={...opt,title:B.title,bullets:B.bullets,desc:B.desc,backend:B.backend};save();renderBp();renderAll();toast('Listing built. Review it, then copy it into Seller Central.');$('#bpEdit').scrollIntoView({behavior:'smooth',block:'start'})};
+ $('#specs').innerHTML=BUILT.specs.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')||'<tr><td class="mut">Add product information above.</td></tr>';
+ $('#aplus').innerHTML=BUILT.aplus.map((m,i)=>`<div style="margin-bottom:12px"><b>${i===0?'Header banner':i===BUILT.aplus.length-1?'Brand story':'Feature module '+i}: ${esc(m.h)}</b><br>${m.b?`<span class="mut">${esc(m.b)}</span>`:'<span class="tag bad">Add “About your brand” above</span>'}</div>`).join('');
+ $('#faq').innerHTML=BUILT.faq.map(q=>`<p><b>${esc(q[0])}</b><br><span class="mut">${esc(q[1])}</span></p>`).join('')||'<p class="mut">Add size, material, weight and what\'s in the box above to generate answers.</p>'}
+
 /* ---------- routing ---------- */
 const NAV=[['Workspace'],['products','My products','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Analyze'],['overview','Overview','M3 12l9-8 9 8M5 10v10h14V10'],['analyzer','ASIN Analyzer','M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5'],['keywords','Keyword Intelligence','M4 7h16M4 12h16M4 17h10'],['competitors','Competitor Analysis','M5 20V10M12 20V4M19 20v-7'],['Optimize'],['blueprint','AI Listing Blueprint','M4 20h4L19 9l-4-4L4 16zM13 7l4 4'],['preview','Listing Preview Studio','M3 5h18v12H3zM8 21h8M12 17v4'],['images','Product Image Studio','M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01'],['Grow'],['tracker','Organic Rank Tracker','M3 17l6-6 4 4 8-8M15 7h6v6'],['plan','Growth Reports','M6 3h9l4 4v14H6zM9 12h7M9 16h7'],['Account'],['account','Account & billing','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6'],['setup','Setup','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L14.5 3h-5l-.3 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L5.1 11a7 7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.3 2.5h5l.3-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6c.1-.3.1-.7.1-1z']];
 $('#navl').innerHTML=NAV.map(n=>n.length===1?`<div class="sgrp">${n[0]}</div>`:`<a href="#${n[0]}"><svg viewBox="0 0 24 24"><path d="${n[2]}"/></svg>${n[1]}</a>`).join('');
@@ -754,8 +876,7 @@ function renderBp(){
  $('#bpEdit').innerHTML=f('title','A. Title',opt.title,200,'chars',3)+opt.bullets.map((b,i)=>f('b'+i,`B. Bullet ${i+1}`,b,500,'chars',3)).join('')+f('desc','C. Description',opt.desc,2000,'chars',7)+f('backend','D. Backend search terms',opt.backend,249,'bytes',3)+'<p class="sm mut">Limits shown are common US defaults; category style guides can be stricter. No competitor brand names in backend terms.</p>';
  document.querySelectorAll('#bpEdit textarea').forEach(t=>{t.addEventListener('input',()=>{sync(t);save()});count(t)});
  $('#kplace').innerHTML='<thead><tr><th>Keyword</th><th>Placement</th><th>In draft?</th></tr></thead>'+KW.slice(0,9).map(k=>`<tr><td>${k[0]}</td><td>${k[8]}</td><td>${inDraft(k[0])?'<span class="tag">Yes</span>':'<span class="tag gr">Not yet</span>'}</td></tr>`).join('');
- $('#aplus').innerHTML=INS.aplus.map(x=>`<li>${x}</li>`).join('');
- $('#faq').innerHTML=INS.faq.map(q=>`<p><b>${q[0]}</b><br><span class="mut">${q[1]}</span></p>`).join('');
+ renderBuilder();
  bpScore();
 }
 function inDraft(k){const t=(opt.title+' '+opt.bullets.join(' ')+' '+opt.backend).toLowerCase();return k.split(' ').filter(w=>w.length>2&&!['for','with'].includes(w)).every(w=>t.includes(w))}
@@ -763,11 +884,13 @@ function count(t){const v=t.value,u=t.dataset.unit,n=u==='bytes'?bytes(v):v.leng
 function sync(t){const id=t.id.slice(2);if(id==='title')opt.title=t.value;else if(id==='desc')opt.desc=t.value;else if(id==='backend')opt.backend=t.value;else opt.bullets[+id.slice(1)]=t.value;count(t);bpScore()}
 function bpScore(){$('#bscore').textContent=`Draft health score ${score(opt).all}/100 (current ${score(CUR).all})`}
 function save(){store.set(optKey(),{title:opt.title,bullets:opt.bullets,desc:opt.desc,backend:opt.backend})}
-const fullText=()=>`TITLE\n${opt.title}\n\nBULLETS\n${opt.bullets.map(b=>'• '+b).join('\n')}\n\nDESCRIPTION\n${opt.desc}\n\nBACKEND SEARCH TERMS\n${opt.backend}`;
+const specsText=()=>BUILT?BUILT.specs.map(r=>`${r[0]}: ${r[1]}`).join('\n'):'';const aplusText=()=>BUILT?BUILT.aplus.filter(m=>m.b).map(m=>`${m.h}\n${m.b}`).join('\n\n'):'';const faqText=()=>BUILT?BUILT.faq.map(q=>`Q: ${q[0]}\nA: ${q[1]}`).join('\n\n'):'';
+const fullText=()=>`TITLE\n${opt.title}\n\nBULLET POINTS\n${opt.bullets.map(b=>'• '+b).join('\n')}\n\nPRODUCT DESCRIPTION\n${opt.desc}\n\nBACKEND SEARCH TERMS\n${opt.backend}\n\nITEM DETAILS\n${specsText()}\n\nA+ CONTENT\n${aplusText()}\n\nFAQ\n${faqText()}`;
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
 async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('Copied to clipboard')}catch(e){toast('Copy was blocked by the browser')}}
 $('#bpEdit').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copy($('#f-'+b.dataset.copy).value,b)});
 $('#copyAll').addEventListener('click',e=>copy(fullText(),e.target));
+$('#cpSpecs').addEventListener('click',()=>copy(specsText()));$('#cpAplus').addEventListener('click',()=>copy(aplusText()));$('#cpFaq').addEventListener('click',()=>copy(faqText()));
 $('#resetBp').addEventListener('click',()=>{opt=structuredClone(OPT0);save();renderBp();renderAll()});
 $('#aiRw').addEventListener('click',async e=>{const b=e.target;if(!LIVE)return;b.disabled=true;b.textContent='Writing…';
  try{const r=await api('/rewrite',{method:'POST',body:JSON.stringify({product:LIVE.product,keywords:LIVE.keywords})});opt={...opt,title:r.draft.title,bullets:r.draft.bullets,desc:r.draft.description,backend:r.draft.backend};save();renderBp();renderAll();toast('AI draft ready. Review every claim before using it.')}
