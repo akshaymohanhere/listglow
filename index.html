@@ -159,6 +159,9 @@ a.btn.pri{background:var(--co);color:#fff;border-color:var(--co);box-shadow:0 6p
     <label>Email<input id="le" type="email" autocomplete="email" required></label><label>Password<input id="lp" type="password" autocomplete="current-password" required></label>
     <p class="err" id="lerr"></p><button class="pri" style="width:100%">Log in</button>
     <p class="sm mut" style="margin:14px 0 0">New here? <a href="#signup">Create a free account</a></p></form>
+  <form class="card" id="fadmin" hidden><h2>Owner access</h2><p class="mut sm">Enter your admin key once. This browser then opens straight into the app with no login and no limits.</p>
+    <label>Admin key<input id="ak" type="password" autocomplete="off" spellcheck="false"></label>
+    <p class="err" id="aerr2"></p><button class="pri" style="width:100%">Unlock</button></form>
   <p class="sm mut" style="text-align:center;margin-top:14px">Demo: no account is created on a server. Your name and email stay in this browser and the password is never stored.</p>
 </div></div></div>
 
@@ -617,12 +620,14 @@ $('#copyRep').addEventListener('click',e=>plan()==='free'?(location.hash='accoun
 const PLANS={free:{n:'Free',p:0,d:'For a first audit',lim:{asins:1,kws:5,seats:1},f:['1 ASIN','Listing audit and health score','AI listing blueprint and before/after preview','Image audit of your current images','Manual rank tracking for 5 keywords']},
  pro:{n:'Pro',p:29,d:'For brands growing organically',lim:{asins:10,kws:100,seats:1},f:['10 ASINs','Live search volumes and ranks','Up to 5 competitor ASINs per product, with gap analysis','Image A/B testing roadmap and result checker','100 tracked keywords','Copy and export full reports']},
  agency:{n:'Agency',p:99,d:'For agencies and multi-brand sellers',lim:{asins:50,kws:1000,seats:5},f:['50 ASINs across clients','5 team seats','Everything in Pro','White-label client reports','1,000 tracked keywords','Priority support']}};
+PLANS.owner={n:'Owner',p:0,d:'Unlimited admin access',lim:{asins:Infinity,kws:Infinity,seats:Infinity},f:[]};
+const ADMIN_HASH='859b95f4445cad4a2c6099f94dccf38a0860365d323525c161119d68f824930e';
 let U=store.get('as-user');const saveU=()=>store.set('as-user',U);
 const plan=()=>U&&U.loggedIn?U.plan:'free',LIM=()=>PLANS[plan()].lim;
 let pend=null;
 const today=()=>{const x=new Date();return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
 function ringSVG(v,c){const C=2*Math.PI*42;return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#e3e7ea" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*v/100} ${C}" transform="rotate(-90 50 50)"/><text x="50" y="58" text-anchor="middle" font-size="26" font-weight="800" fill="#111418">${v}</text></svg>`}
-function planCards(where){const cur=U&&U.loggedIn?U.plan:null;return Object.entries(PLANS).map(([k,p])=>{
+function planCards(where){const cur=U&&U.loggedIn?U.plan:null;return Object.entries(PLANS).filter(([k])=>k!=='owner').map(([k,p])=>{
  const btn=where==='pub'?`<a class="btn ${k==='pro'?'pri':''}" href="#signup" data-pick="${k}">${k==='free'?'Start free':'Start with '+p.n}</a>`:(cur===k?`<button disabled>Current plan</button>`:`<button class="${k==='pro'?'pri':''}" data-switch="${k}">${PLANS[cur]&&PLANS[cur].p>p.p?'Downgrade to ':'Switch to '}${p.n}</button>`);
  return `<div class="card plan ${k==='pro'?'hl':''}"><h3 style="margin:0">${p.n}</h3><div class="amt">$${p.p}<small> / month</small></div><div class="mut sm">${p.d}</div><ul>${p.f.map(x=>`<li>${x}</li>`).join('')}</ul>${btn}</div>`}).join('')}
 const FEAT=[['Listing audit & health score','A 0–100 score across title, bullets, description, images and reviews, with every issue explained.','M4 19V9M10 19V5M16 19v-7M22 19H2'],['Keyword intelligence','Volume, relevance, intent, competition and an opportunity score, sorted into primary, long-tail and missed terms.','M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5'],['Competitor gaps','Compare up to five competitors and find positioning they leave open, without copying them.','M5 20V10M12 20V4M19 20v-7'],['AI listing blueprint','A policy-aware title, five bullets, description, backend terms, A+ ideas and FAQs, all editable.','M4 20h4L19 9l-4-4L4 16zM13 7l4 4'],['Before / after preview','See the current and optimized product page side by side on desktop and mobile.','M3 5h18v12H3zM8 21h8M12 17v4'],['Image audit & A/B testing','Audit every listing image, get better versions and prove them in rounds of A/B tests.','M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4'],['Rank tracker','Track keyword positions per marketplace and see the trend after every change.','M3 17l6-6 4 4 8-8M15 7h6v6'],['30-day growth plan','A week-by-week plan that says what to do first and why it matters.','M6 3h9l4 4v14H6zM9 12h7M9 16h7']];
@@ -636,7 +641,8 @@ const APPV=['products','overview','analyzer','keywords','competitors','blueprint
 function route(){let h=location.hash.slice(1);const inn=U&&U.loggedIn;
  if(!h)h=inn?'overview':'home';
  if(h==='home'||h==='pricing'){showPub('site');renderSite();window.scrollTo(0,0);if(h==='pricing')$('#pr').scrollIntoView();return}
- if(h==='signup'||h==='login'){if(inn){location.hash=U.onboarded?'overview':'welcome';return}showPub('auth');$('#fsignup').hidden=h!=='signup';$('#flogin').hidden=h!=='login';window.scrollTo(0,0);return}
+ if(h==='admin'){if(inn&&U.plan==='owner'){location.hash='overview';return}showPub('auth');$('#fsignup').hidden=true;$('#flogin').hidden=true;$('#fadmin').hidden=false;window.scrollTo(0,0);return}
+ if(h==='signup'||h==='login'){$('#fadmin').hidden=true;if(inn){location.hash=U.onboarded?'overview':'welcome';return}showPub('auth');$('#fsignup').hidden=h!=='signup';$('#flogin').hidden=h!=='login';window.scrollTo(0,0);return}
  if(!inn){location.hash='signup';return}
  if(h==='welcome'||!U.onboarded){if(h!=='welcome'){location.hash='welcome';return}showPub('onb');$('#obhi').textContent=`Hi ${U.name.split(' ')[0]}, let's audit your first product`;if(pend){$('#oasin').value=pend.asin;document.querySelector(`[name=omk][value=${pend.mk}]`).checked=true}window.scrollTo(0,0);return}
  const v=APPV.includes(h)?h:'overview';showPub(null);
@@ -671,6 +677,11 @@ $('#fsignup').addEventListener('submit',e=>{e.preventDefault();const n=$('#sn').
  U={name:n,email:em,plan:pend&&pend.plan||'free',loggedIn:true,onboarded:false,products:[]};saveU();$('#sp').value='';chrome();location.hash='welcome'});
 $('#flogin').addEventListener('submit',e=>{e.preventDefault();const em=$('#le').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)||!$('#lp').value){$('#lerr').textContent='Enter your email and password.';return}
  if(U&&U.email.toLowerCase()===em.toLowerCase())U.loggedIn=true;else U={name:em.split('@')[0],email:em,plan:'free',loggedIn:true,onboarded:false,products:[]};saveU();$('#lp').value='';chrome();location.hash=U.onboarded?'overview':'welcome'});
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+$('#fadmin').addEventListener('submit',async e=>{e.preventDefault();let h='';try{h=await sha($('#ak').value.trim())}catch(x){$('#aerr2').textContent='This browser blocked the check. Open the site over https.';return}
+ if(h!==ADMIN_HASH){$('#aerr2').textContent='That key isn\'t right.';return}
+ const prods=U&&U.products&&U.products.length?U.products:[{asin:'B0DEMO7K3P',mk:'us',date:today()}];
+ U={name:'Admin',email:'owner@listglow',plan:'owner',admin:true,loggedIn:true,onboarded:true,products:prods};saveU();$('#ak').value='';chrome();location.hash='overview';toast('Owner access on. No limits in this browser.')});
 $('#onext').addEventListener('click',()=>{const a=$('#oasin').value.trim().toUpperCase();if(!validAsin(a)){$('#oerr').textContent='Enter a valid 10-character ASIN, usually starting with B0.';return}$('#oerr').textContent='';$('#ob1').hidden=true;$('#ob2').hidden=false;$('#d2').classList.add('on')});
 $('#fonb').addEventListener('submit',e=>{e.preventDefault();const a=$('#oasin').value.trim().toUpperCase(),mk=document.querySelector('[name=omk]:checked').value;
  $('#ob2').hidden=true;$('#ob3').hidden=false;$('#d3').classList.add('on');const S=['Validating ASIN','Fetching catalog data','Scoring the listing','Finding keyword opportunities','Comparing competitors','Drafting your blueprint'];let i=0;
