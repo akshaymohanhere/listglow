@@ -16,8 +16,8 @@ A one-tap bookmark that reads the Amazon page you're looking at and sends the de
   3. On Amazon, in your browser and not the Amazon app, type `ListGlow` in the address bar and tap the bookmark (Chrome), or open Bookmarks and tap it (Safari).
 
 ### Use it
-1. Paste an Amazon product link (or ASIN) into **ASIN Analyzer** and tap **Analyze listing**, then **Open on Amazon**. Or just go to the product on Amazon.
-2. On the product page, tap the Clipper. ListGlow opens with the real title, bullets, images, price, rating, reviews, details, variations, A+ status, videos, Buy Box seller, number of sellers and "bought in past month". It also reads the reviews on the page plus two pages of critical and one page of positive reviews (you need to be signed in to Amazon for those) and shows them in **Review Insights**.
+1. **Quickest:** paste the product's Amazon link into **Add product** and tap **Get product details**. Share links from the Amazon app (a.co, amzn.to) work too. ListGlow reads the page through free public page readers (allorigins, Jina Reader, codetabs) and adds the product. Amazon sometimes blocks these readers; then ListGlow shows **Open on Amazon** so you can use the Clipper instead. A read from the link gets the reviews shown on the product page only; the Clipper reads more.
+2. **Clipper:** on the product page, tap the Clipper. ListGlow opens with the real title, bullets, images, price, rating, reviews, details, variations, A+ status, videos, Buy Box seller, number of sellers and "bought in past month". It also reads the reviews on the page plus two pages of critical and one page of positive reviews (you need to be signed in to Amazon for those) and shows them in **Review Insights**.
    Each time you clip the same product again, ListGlow compares it with the last time and shows what changed on **Overview** and in the change log on **Organic Rank Tracker**: title, price, images, Buy Box seller, number of sellers, rating and Best Sellers Rank.
 3. Search your main keyword on Amazon and tap the Clipper on the results page. ListGlow adds the top 5 organic competitors and your organic position.
 4. On a competitor's product page, tap the Clipper and choose **Add as a competitor**.
@@ -83,7 +83,7 @@ Save and deploy.
 
 1. Open https://akshaymohanhere.github.io/listglow/ and go to **Setup**.
 2. Paste the worker address and your `ACCESS_KEY`, then tap **Save and test**. The badge should say **Connected**.
-3. Go to **ASIN Analyzer**, enter a real ASIN, pick the marketplace and tap **Analyze listing**.
+3. Go to **Add product**, paste a real product link and tap **Get product details**.
 
 The address and key are saved in that browser only. Do this once on each device.
 

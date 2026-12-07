@@ -1,12 +1,12 @@
 # ListGlow
 
-A private Amazon listing audit and organic growth tool for US, UK and Canada listings, for the owner's own use. It isn't a public product: the site asks for a password. Paste an ASIN to get a health score, keyword opportunities, competitor gaps, an optimized listing draft with a before/after preview, an image audit with A/B testing rounds, rank tracking and a 30-day plan.
+A private Amazon listing audit and organic growth tool for US, UK and Canada listings, for the owner's own use. It isn't a public product: the site asks for a password. Paste an Amazon product link to get a health score, keyword opportunities, competitor gaps, an optimized listing draft with a before/after preview, an image audit with A/B testing rounds, rank tracking and a 30-day plan.
 
 ## Status
 
 - `index.html`: the whole app in one file, published with GitHub Pages behind a password screen.
 - `worker/worker.js`: a Cloudflare Worker that fetches real Amazon data from DataForSEO and, optionally, writes AI listing drafts.
-- **Free:** paste an Amazon link, then use the ListGlow Clipper bookmark on the Amazon page to bring in the real listing and competitors. See [SETUP.md](SETUP.md).
+- **Free:** paste an Amazon product link and ListGlow reads the product from it. If Amazon blocks that, use the ListGlow Clipper bookmark on the Amazon page; the Clipper also brings in competitors, more reviews and rank checks. See [SETUP.md](SETUP.md).
 - **Paid (optional):** connect the worker for automatic data, search volumes and ranks.
 - With neither, the app shows a sample product.
 - Drafts are checked against Amazon's title, bullet point, description and search term rules, with an automatic fix.

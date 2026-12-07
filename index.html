@@ -190,13 +190,15 @@ body.present .side,body.present .ctx{display:none}body.present .app{grid-templat
 
 <!-- ANALYZER -->
 <section class="view" id="v-analyzer">
-  <h1>ASIN Analyzer</h1>
+  <h1>Add a product</h1>
+  <p class="mut" style="margin-top:-6px">Paste the product's Amazon link. ListGlow reads the title, bullets, images, price, rating and reviews from it.</p>
   <form class="card" id="aform" style="margin-bottom:16px">
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">
-      <label>ASIN or Amazon link<input id="asin" autocomplete="off" spellcheck="false" placeholder="B0… or https://www.amazon.com/dp/…"></label>
-      <label>Marketplace<select id="mk"><option value="us">Amazon.com (US)</option><option value="uk">Amazon.co.uk (UK)</option><option value="ca">Amazon.ca (Canada)</option></select></label>
-      <div style="align-self:end"><button class="pri" style="width:100%">Analyze listing</button></div>
+      <label style="grid-column:span 2">Amazon product link<input id="asin" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Paste the link, e.g. https://www.amazon.com/dp/…"></label>
+      <label hidden>Marketplace<select id="mk"><option value="us">Amazon.com (US)</option><option value="uk">Amazon.co.uk (UK)</option><option value="ca">Amazon.ca (Canada)</option></select></label>
+      <div style="align-self:end"><button class="pri" style="width:100%">Get product details</button></div>
     </div>
+    <p class="sm mut" style="margin:8px 0 0">Works with amazon.com, amazon.co.uk and amazon.ca links, and with share links from the Amazon app (a.co, amzn.to).</p>
     <p id="aerr" class="sm" style="color:var(--cl);margin:8px 0 0"></p>
     <div id="steps" class="sm mut"></div>
   </form>
@@ -477,7 +479,7 @@ h2 .tag{vertical-align:middle;margin-left:6px}
     <p style="margin-bottom:6px"><b>On a computer:</b> drag this button to your bookmarks bar.</p><p><a class="btn pri" id="cliplink" href="#">ListGlow Clipper</a></p>
     <p style="margin-bottom:6px"><b>On a phone:</b></p><ol class="sm" style="padding-left:20px;margin-top:0"><li><button class="cp" id="clipcopy" type="button">Copy the Clipper code</button></li><li>Bookmark any page in Chrome or Safari, then edit that bookmark: name it <b>ListGlow</b> and replace its address with the copied code.</li><li>On an Amazon page in your browser (not the Amazon app), type <b>ListGlow</b> in the address bar and tap the bookmark (Chrome), or open Bookmarks and tap it (Safari).</li></ol></div>
   <details class="card" id="apidet" style="margin-bottom:16px"><summary style="cursor:pointer;list-style:none"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Paid live data (optional, not needed for the Clipper)</h3><span class="tag gr" id="apistat">Not connected</span></div></summary><form id="apiform" style="margin-top:12px">
-    <p class="sm mut">Only for the paid DataForSEO setup in SETUP.md. Paste your Cloudflare Worker address here, not an Amazon link. To analyze a product for free, paste its Amazon link in <a href="#analyzer">ASIN Analyzer</a>.</p>
+    <p class="sm mut">Only for the paid DataForSEO setup in SETUP.md. Paste your Cloudflare Worker address here, not an Amazon link. To analyze a product for free, paste its Amazon link in <a href="#analyzer">Add product</a>.</p>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))"><label>API server URL<input id="apiurl" placeholder="https://listglow-api.yourname.workers.dev" autocomplete="off" spellcheck="false"></label><label>Access key<input id="apikey" type="password" autocomplete="off" spellcheck="false"></label></div>
     <p class="err" id="apierr" style="margin-top:8px"></p><div class="row"><button class="pri">Save and test</button><button type="button" id="apiclear">Disconnect</button></div></form></details>
   <div class="grid g2">
@@ -660,39 +662,40 @@ const liveKey=(a,mk)=>`as-live-${mk}-${a}`;
 async function runLive(a,mk,force){let d=!force&&store.get(liveKey(a,mk));if(!d){d=await api(`/analyze?asin=${encodeURIComponent(a)}&mk=${mk}`);store.set(liveKey(a,mk),d)}applyLive(d);return d}
 
 /* ---------- free Amazon link + ListGlow Clipper ---------- */
-function clipperMain(BASE){try{
- var d=document,q=function(s){return d.querySelector(s);},qa=function(s){return Array.prototype.slice.call(d.querySelectorAll(s));},t=function(e){return e?e.textContent.replace(/\s+/g,' ').trim():'';};
- var h=location.hostname,mk=/amazon\.co\.uk$/.test(h)?'uk':/amazon\.ca$/.test(h)?'ca':/amazon\.com$/.test(h)?'us':null;
- if(!mk){alert('ListGlow Clipper works on amazon.com, amazon.co.uk and amazon.ca pages.');return;}
+function clipperMain(BASE,X){X=X||null;try{
+ var L=X?new URL(X.url):location,fail=function(m){if(X){X.fail(new Error(m));}else{alert(m);}};
+ var d=X?X.doc:document,q=function(s){return d.querySelector(s);},qa=function(s){return Array.prototype.slice.call(d.querySelectorAll(s));},t=function(e){return e?e.textContent.replace(/\s+/g,' ').trim():'';};
+ var h=L.hostname,mk=/amazon\.co\.uk$/.test(h)?'uk':/amazon\.ca$/.test(h)?'ca':/amazon\.com$/.test(h)?'us':null;
+ if(!mk){fail('ListGlow Clipper works on amazon.com, amazon.co.uk and amazon.ca pages.');return;}
  var num=function(s){if(s==null)return null;var m=String(s).replace(/,/g,'').match(/\d+(\.\d+)?/);return m?parseFloat(m[0]):null;};
  var kNum=function(s){if(!s)return null;var m=String(s).replace(/,/g,'').match(/(\d+(?:\.\d+)?)\s*([KkMm](?![a-z]))?/);if(!m)return null;return Math.round(parseFloat(m[1])*(m[2]?(/k/i.test(m[2])?1000:1000000):1));};
  var cur=function(s){return /£/.test(s||'')?'GBP':(mk==='ca'?'CAD':'USD');};
  var isSp=function(r){return !!r.querySelector('.puis-sponsored-label-text,.s-sponsored-label-text,[aria-label="Sponsored"]')||/^Sponsored/.test(t(r.querySelector('.puis-label-popover,.s-label-popover-default')));};
  var W=null,status=function(m){try{if(W&&!W.closed){W.document.title='ListGlow';W.document.body.innerHTML='<p style="font:16px/1.5 Arial,sans-serif;padding:24px;color:#333">'+m+'</p>';}}catch(e){}};
- var openWait=function(m){try{W=window.open('','_blank');}catch(e){W=null;}status(m);};
- var go=function(o){var url=BASE+'#clip='+encodeURIComponent(JSON.stringify(o));if(W&&!W.closed){W.location.href=url;}else{var w=window.open(url,'_blank');if(!w)location.href=url;}};
+ var openWait=function(m){if(X)return;try{W=window.open('','_blank');}catch(e){W=null;}status(m);};
+ var go=function(o){if(X){X.done(o);return;}var url=BASE+'#clip='+encodeURIComponent(JSON.stringify(o));if(W&&!W.closed){W.location.href=url;}else{var w=window.open(url,'_blank');if(!w)location.href=url;}};
  var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms);});};
  var getDoc=function(u){return fetch(u,{credentials:'include'}).then(function(r){return r.ok?r.text():'';}).then(function(h){return h?new DOMParser().parseFromString(h,'text/html'):null;}).catch(function(){return null;});};
  var parseReviews=function(root){return Array.prototype.slice.call(root.querySelectorAll('[data-hook="review"]')).map(function(r){var st=r.querySelector('[data-hook="review-star-rating"],[data-hook="cmps-review-star-rating"],.review-rating');var hv=t(r.querySelector('[data-hook="helpful-vote-statement"]'));
   return {id:r.id||'',r:num(t(st)),t:t(r.querySelector('[data-hook="review-title"]')).replace(/^\d(\.\d)? out of 5 stars\s*/i,'').slice(0,150),b:t(r.querySelector('[data-hook="review-body"]')).replace(/\s*Read more$/i,'').slice(0,600),d:t(r.querySelector('[data-hook="review-date"]')).slice(0,90),v:!!r.querySelector('[data-hook="avp-badge"]'),h:/^one /i.test(hv)?1:(num(hv)||0)};}).filter(function(r){return r.r&&(r.b||r.t);});};
  var parseHist=function(root){var hs={};Array.prototype.slice.call(root.querySelectorAll('#histogramTable [aria-label],#histogramTable [title],[data-hook="cr-filter-info-review-rating-count"]')).forEach(function(a){var x=a.getAttribute('aria-label')||a.getAttribute('title')||'';var m=x.match(/(\d+)\s*percent of reviews have (\d) star/i);if(m)hs[m[2]]=+m[1];else{m=x.match(/(\d) stars? represent (\d+)%/i);if(m)hs[m[1]]=+m[2];}});
   if(!Object.keys(hs).length)Array.prototype.slice.call(root.querySelectorAll('#histogramTable tr,#histogramTable li')).forEach(function(r){var m=t(r).match(/([1-5])\s*star\D*?(\d+)\s*%/i);if(m)hs[m[1]]=+m[2];});return hs;};
- var moreReviews=function(asin,rv){var seenR={};rv.items.forEach(function(r){seenR[r.id||r.b.slice(0,40)]=1;});var urls=['critical&pageNumber=1','critical&pageNumber=2','positive&pageNumber=1'].map(function(x){return '/product-reviews/'+asin+'?reviewerType=all_reviews&sortBy=helpful&filterByStar='+x;});
+ var moreReviews=function(asin,rv){if(X)return Promise.resolve(rv);var seenR={};rv.items.forEach(function(r){seenR[r.id||r.b.slice(0,40)]=1;});var urls=['critical&pageNumber=1','critical&pageNumber=2','positive&pageNumber=1'].map(function(x){return '/product-reviews/'+asin+'?reviewerType=all_reviews&sortBy=helpful&filterByStar='+x;});
   var i=0,step=function(){if(i>=urls.length||rv.login){rv.items=rv.items.slice(0,45);return Promise.resolve(rv);}status('ListGlow is reading reviews ('+(i+1)+' of '+urls.length+')…');return getDoc(urls[i++]).then(function(doc){if(doc){if(doc.querySelector('#ap_email,form[name="signIn"],#signInSubmit')){rv.login=true;}else{parseReviews(doc).forEach(function(r){var k=r.id||r.b.slice(0,40);if(!seenR[k]){seenR[k]=1;rv.items.push(r);}});if(!Object.keys(rv.hist).length)rv.hist=parseHist(doc);}}return sleep(doc?500:0);}).then(step);};return step();};
  var out;
- var rpm=location.pathname.match(/\/product-reviews\/([A-Z0-9]{10})/i);
+ var rpm=L.pathname.match(/\/product-reviews\/([A-Z0-9]{10})/i);
  if(rpm){var ra0=rpm[1].toUpperCase(),o0={v:1,type:'reviews',mk:mk,asin:ra0,title:t(q('[data-hook="product-link"]')),rv:{hist:parseHist(d),items:parseReviews(d),src:'reviews'}};openWait('ListGlow is reading reviews…');moreReviews(ra0,o0.rv).then(function(){go(o0);});return;}
  var res=qa('[data-component-type="s-search-result"][data-asin]');
  if(res.length&&!q('#productTitle')){
-  var lg=(location.hash.match(/lgrank=([^&]+)/)||[])[1];if(lg)lg=decodeURIComponent(lg);else if(/^lgrank:/.test(window.name||''))lg=window.name.slice(7);
+  var lg=(L.hash.match(/lgrank=([^&]+)/)||[])[1];if(lg)lg=decodeURIComponent(lg);else if(/^lgrank:/.test(window.name||''))lg=window.name.slice(7);
   if(lg){try{window.name='';}catch(e){}var parts=lg.split('~'),target=(parts.shift()||'').toUpperCase(),kws=parts.filter(Boolean).slice(0,6);openWait('ListGlow is checking search ranks…');
    var rankIn=function(root){var org=0,spon=0,fo=null,fs=null;Array.prototype.slice.call(root.querySelectorAll('[data-component-type="s-search-result"][data-asin]')).forEach(function(r){var a=(r.getAttribute('data-asin')||'').toUpperCase();if(!a)return;if(isSp(r)){spon++;if(a===target&&fs==null)fs=spon;}else{org++;if(a===target&&fo==null)fo=org;}});return {org:org,spon:spon,fo:fo,fs:fs};};
    var results=[],k=0,cap=false,next=function(){if(k>=kws.length||cap){go({v:1,type:'ranks',mk:mk,asin:target,at:new Date().toISOString(),results:results});return;}var kw=kws[k++];status('Checking “'+kw+'” ('+k+' of '+kws.length+')…');
     getDoc('/s?k='+encodeURIComponent(kw)).then(function(r1){if(!r1){results.push({kw:kw,err:'fail'});return null;}if(r1.querySelector('form[action*="validateCaptcha"]')){cap=true;results.push({kw:kw,err:'captcha'});return null;}var a1=rankIn(r1),o={kw:kw,org:a1.fo,spon:a1.fs,page:a1.fo!=null?1:null,scanned:a1.org};
      if(a1.fo!=null)return o;return sleep(700).then(function(){return getDoc('/s?k='+encodeURIComponent(kw)+'&page=2');}).then(function(r2){if(r2){var a2=rankIn(r2);if(a2.fo!=null){o.org=a1.org+a2.fo;o.page=2;}o.scanned+=a2.org;if(o.spon==null&&a2.fs!=null)o.spon=a1.spon+a2.fs;}return o;});}).then(function(o){if(o)results.push(o);return sleep(700);}).then(next);};next();return;}
   var box=q('#twotabsearchtextbox');
-  var kw=new URLSearchParams(location.search).get('k')||(box&&box.value)||'';
-  out={v:1,type:'search',mk:mk,keyword:kw,url:location.href,results:res.slice(0,30).map(function(r){
+  var kw=new URLSearchParams(L.search).get('k')||(box&&box.value)||'';
+  out={v:1,type:'search',mk:mk,keyword:kw,url:L.href,results:res.slice(0,30).map(function(r){
    var p=t(r.querySelector('.a-price .a-offscreen'));
    var ra=r.querySelector('[aria-label*="out of 5"]');
    var rv=r.querySelector('[aria-label$="ratings"],[aria-label$="rating"],a[href*="customerReviews"] span.s-underline-text,span.s-underline-text');
@@ -700,10 +703,10 @@ function clipperMain(BASE){try{
    return {asin:r.getAttribute('data-asin'),title:t(r.querySelector('h2')),price:num(p),currency:p?cur(p):null,rating:ra?num(ra.getAttribute('aria-label')):null,reviews:rv?kNum(rv.getAttribute('aria-label')||t(rv)):null,image:(r.querySelector('img.s-image')||{}).src||null,sponsored:sp,badge:t(r.querySelector('.a-badge-text'))};
   }).filter(function(r){return r.asin&&r.title;})};
  } else {
-  var am=location.pathname.match(/\/(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})/i);
+  var am=L.pathname.match(/\/(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})/i);
   var asin=((am&&am[1])||(q('#ASIN')||{}).value||(q('input[name="ASIN"]')||{}).value||'').toUpperCase();
   var title=t(q('#productTitle'))||t(q('#title'));
-  if(!asin||!title){alert('ListGlow Clipper: open an Amazon product page or a search results page first.');return;}
+  if(!asin||!title){fail('ListGlow Clipper: open an Amazon product page or a search results page first.');return;}
   var bl=[];qa('#feature-bullets li,#featurebullets_feature_div li').forEach(function(li){var x=t(li);if(x&&x.length>3&&!/^Make sure this fits/i.test(x)&&bl.indexOf(x)<0)bl.push(x);});
   var ptxt=t(q('#corePrice_feature_div .a-offscreen'))||t(q('#corePriceDisplay_desktop_feature_div .a-offscreen'))||t(q('#apex_desktop .a-offscreen'))||t(q('.a-price .a-offscreen'))||t(q('#priceblock_ourprice'));
   var rt=(q('#acrPopover')||{}).title||t(q('#acrPopover .a-icon-alt'));
@@ -716,7 +719,7 @@ function clipperMain(BASE){try{
   qa('#productOverview_feature_div tr,#productDetails_techSpec_section_1 tr,#productDetails_detailBullets_sections1 tr,#technicalSpecifications_section_1 tr').forEach(function(r){var c=r.querySelectorAll('th,td');if(c.length>=2)addDet(t(c[0]),t(c[c.length-1]));});
   qa('#detailBullets_feature_div li').forEach(function(li){var x=t(li).replace(/[‎‏]/g,'');var i=x.indexOf(':');if(i>0)addDet(x.slice(0,i),x.slice(i+1));});
   var desc=t(q('#productDescription'));
-  out={v:1,type:'product',mk:mk,asin:asin,url:location.origin+'/dp/'+asin,title:title,brand:brand,price:num(ptxt),currency:ptxt?cur(ptxt):null,rating:num(rt),reviews:kNum(t(q('#acrCustomerReviewText'))),images:imgs,bullets:bl.slice(0,10),description:desc.slice(0,2500),categories:qa('#wayfinding-breadcrumbs_feature_div li a').map(t).filter(Boolean),details:dets,variations:qa('#twister li[data-asin],#twister li[data-defaultasin],#inline-twister-expander-content li[data-asin]').length,aplus:!!q('#aplus .aplus-v2,#aplus_feature_div .aplus-module,#aplusBrandStory_feature_div .aplus-v2,#aplus .celwidget'),boughtPastMonth:kNum(t(q('#social-proofing-faceout-title-tk_bought')))};
+  out={v:1,type:'product',mk:mk,asin:asin,url:L.origin+'/dp/'+asin,title:title,brand:brand,price:num(ptxt),currency:ptxt?cur(ptxt):null,rating:num(rt),reviews:kNum(t(q('#acrCustomerReviewText'))),images:imgs,bullets:bl.slice(0,10),description:desc.slice(0,2500),categories:qa('#wayfinding-breadcrumbs_feature_div li a').map(t).filter(Boolean),details:dets,variations:qa('#twister li[data-asin],#twister li[data-defaultasin],#inline-twister-expander-content li[data-asin]').length,aplus:!!q('#aplus .aplus-v2,#aplus_feature_div .aplus-module,#aplusBrandStory_feature_div .aplus-v2,#aplus .celwidget'),boughtPastMonth:kNum(t(q('#social-proofing-faceout-title-tk_bought')))};
   var vtx=t(q('#videoCount,.videoCountText'))+' '+t(q('#altImages'));var vm=vtx.match(/(\d+)\s*VIDEOS?/i);out.videos=vm?+vm[1]:(q('#altImages .videoThumbnail,#altImages li.videoThumbnail,#altImages [class*="videoBlock"]')?Math.max(1,qa('#altImages .videoThumbnail,#altImages li.videoThumbnail').length):(q('#altImages')?0:null));
   out.brandStory=!!q('#aplusBrandStory_feature_div [class*="brand-story"],#aplusBrandStory_feature_div .apm-brand-story-carousel-container');
   out.soldBy=t(q('#sellerProfileTriggerId'))||t(q('#merchantInfoFeature_feature_div .offer-display-feature-text-message'))||((t(q('#merchant-info')).match(/Sold by\s+(.+?)(?:\s+and\s+|\.\s|\.$|$)/i)||[])[1]||'');
@@ -725,18 +728,32 @@ function clipperMain(BASE){try{
   out.rv={hist:parseHist(d),items:parseReviews(d),src:'page'};openWait('ListGlow is reading reviews…');moreReviews(asin,out.rv).then(function(){go(out);});return;
  }
  go(out);
-}catch(e){alert('ListGlow Clipper could not read this page: '+e.message);}}
+}catch(e){if(X){X.fail(e);}else{alert('ListGlow Clipper could not read this page: '+e.message);}}}
 const CLIP_BASE=location.protocol==='https:'&&/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://akshaymohanhere.github.io/listglow/';
 const BOOKMARKLET='javascript:'+encodeURIComponent('('+clipperMain.toString().replace(/\n\s*/g,' ')+')('+JSON.stringify(CLIP_BASE)+')');
 function parseAmazonInput(s){s=(s||'').trim();if(/^(B0[A-Z0-9]{8}|\d{9}[\dX])$/i.test(s))return{asin:s.toUpperCase()};
- if(!/amazon\.|amzn\.|a\.co\//i.test(s))return{error:'Enter a 10-character ASIN (usually starting with B0) or an Amazon product link.'};
+ {const m=s.match(/https?:\/\/[^\s<>"']+/i)||s.match(/(?:www\.)?(?:amazon\.(?:com|co\.uk|ca)|a\.co|amzn\.[a-z]+)\/[^\s<>"']+/i);if(m)s=m[0].replace(/[).,;!]+$/,'')}
+ if(!/amazon\.|amzn\.|a\.co\//i.test(s))return{error:'Paste the product link from Amazon (amazon.com, amazon.co.uk or amazon.ca).'};
  let u;try{u=new URL(/^https?:/i.test(s)?s:'https://'+s)}catch(e){return{error:'That link doesn\'t look right. Copy the full address from the Amazon product page.'}}
- const hn=u.hostname.toLowerCase();if(/amzn\.|^a\.co$/.test(hn))return{error:'Short links (amzn.to, a.co) can\'t be read. Open the link and copy the full amazon.com address instead.'};
+ const hn=u.hostname.toLowerCase().replace(/^www\./,'');if(/^amzn\.(in|asia)$/.test(hn))return{error:'That\'s an Amazon India link. ListGlow works with amazon.com, amazon.co.uk and amazon.ca.'};if(/^(a\.co|amzn\.[a-z]+)$/.test(hn))return{short:u.href,mk:hn==='amzn.eu'?'uk':null};
  const mk=/amazon\.co\.uk$/.test(hn)?'uk':/amazon\.ca$/.test(hn)?'ca':/amazon\.com$/.test(hn)?'us':null;
- if(!mk)return{error:'Only amazon.com, amazon.co.uk and amazon.ca are supported.'};
+ if(!mk)return{error:'ListGlow works with amazon.com, amazon.co.uk and amazon.ca links.'};
  const m=u.pathname.match(/\/(?:dp|gp\/product|gp\/aw\/d|product-reviews|gp\/offer-listing)\/([A-Z0-9]{10})/i)||u.search.match(/[?&]asin=([A-Z0-9]{10})/i);
  if(!m)return{error:'No product found in that link. Open the product page on Amazon and copy its address.'};
  return{asin:m[1].toUpperCase(),mk,url:`https://www.${MK[mk].d}/dp/${m[1].toUpperCase()}`}}
+/* read a product straight from its link: free public page readers fetch the page, the Clipper code reads it */
+const READERS=[{n:'allorigins',u:x=>'https://api.allorigins.win/raw?url='+encodeURIComponent(x)},{n:'jina',u:x=>'https://r.jina.ai/'+x,h:{'X-Return-Format':'html','X-No-Cache':'true'}},{n:'codetabs',u:x=>'https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(x)}];
+async function fetchAmazonPage(url,onTry){let why='network';for(let i=0;i<READERS.length;i++){const f=READERS[i];onTry&&onTry(i+1,READERS.length);const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);
+  try{const r=await fetch(f.u(url),{headers:f.h||{},signal:ac.signal,credentials:'omit'});const h=r.ok?await r.text():'';clearTimeout(tm);if(!h||h.length<1500){why='blocked';continue}
+   const doc=new DOMParser().parseFromString(h,'text/html');if(doc.querySelector('#productTitle,#title')){const cn=doc.querySelector('link[rel="canonical"]'),og=doc.querySelector('meta[property="og:url"]');return{doc,via:f.n,canon:(cn&&cn.getAttribute('href'))||(og&&og.getAttribute('content'))||''}}
+   why=doc.querySelector('form[action*="validateCaptcha"]')||/not a robot|automated access|enter the characters/i.test(h.slice(0,20000))?'captcha':(/page not found|looking for something\?|dogs of amazon/i.test(h.slice(0,20000))?'notfound':'blocked')}catch(e){clearTimeout(tm);why=e.name==='AbortError'?'timeout':'network'}}
+ throw new Error(why)}
+function readFetchedPage(doc,url){return new Promise((res,rej)=>clipperMain(CLIP_BASE,{doc,url,done:res,fail:rej}))}
+async function productFromLink(pa,onTry){const url=pa.url||pa.short;const r=await fetchAmazonPage(url,onTry);let pageUrl=url;
+ if(pa.short){let c=null;try{c=r.canon?new URL(r.canon,'https://www.amazon.com'):null}catch(e){}const a=(r.doc.querySelector('#ASIN,input[name="ASIN"]')||{}).value||((c&&c.pathname.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/i))||[])[1];
+  const hn=c?c.hostname.replace(/^www\./,''):'';const mk=/amazon\.co\.uk$/.test(hn)?'uk':/amazon\.ca$/.test(hn)?'ca':/amazon\.com$/.test(hn)?'us':(hn?null:pa.mk||'us');
+  if(!mk)throw new Error('market');if(!a)throw new Error('blocked');pageUrl=`https://www.${MK[mk].d}/dp/${String(a).toUpperCase()}`}
+ const o=await readFetchedPage(r.doc,pageUrl);o.auto=r.via;return o}
 const BRANDSTOP=new Set('a an and the for with of to in on by at from or your you our new pack set pcs piece pieces count size color colour black white silver grey gray blue red green pink large small medium inch inches oz ml cm mm ft lb lbs kg x premium best quality'.split(' '));
 const wds=t=>(t||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean);
 function seedKw(title,brand){const b=new Set(wds(brand));const w=wds(title).filter(x=>!b.has(x)&&!BRANDSTOP.has(x)&&!/^\d/.test(x));return w.slice(0,3).join(' ')||wds(title).slice(0,3).join(' ')}
@@ -751,8 +768,8 @@ function clipAnalysis(product,prev){const comps=prev?prev.competitors:[];const s
 function clipProduct(c){return{asin:c.asin,mk:c.mk,title:c.title||'',brand:c.brand||'',price:c.price??null,currency:c.currency||null,rating:c.rating??null,reviews:c.reviews??null,images:(c.images||[]).filter(u=>/^https:\/\//.test(u)).slice(0,9),bullets:(c.bullets||[]).map(String).slice(0,10),description:String(c.description||''),categories:(c.categories||[]).map(String),details:(c.details||[]).filter(x=>Array.isArray(x)&&x.length===2).map(x=>[String(x[0]),String(x[1])]),variations:+c.variations||0,aplus:typeof c.aplus==='boolean'?c.aplus:null,boughtPastMonth:c.boughtPastMonth??null,available:true,videos:Number.isFinite(c.videos)?c.videos:null,brandStory:typeof c.brandStory==='boolean'?c.brandStory:null,soldBy:String(c.soldBy||'').slice(0,80),shipsFrom:String(c.shipsFrom||'').slice(0,80),offers:Number.isFinite(c.offers)?c.offers:null,reviewData:c.rv&&Array.isArray(c.rv.items)&&c.rv.items.length?cleanRV(c.rv):null}}
 function saveAnalysis(d){store.set(liveKey(d.asin,d.mk),d)}
 function useAsMine(c){const p=clipProduct(c);if(U&&!U.products.some(x=>x.asin===p.asin&&x.mk===p.mk)){if(U.products.length>=LIM().asins){toast(`Your ${PLANS[plan()].n} plan includes ${LIM().asins} ASIN${LIM().asins>1?'s':''}. Upgrade to add more.`);location.hash='account';return}U.products.push({asin:p.asin,mk:p.mk,date:today()});saveU()}
- const prev=store.get(liveKey(p.asin,p.mk));if(!p.reviewData&&prev&&prev.product&&prev.product.reviewData)p.reviewData=prev.product.reviewData;const d=prev&&prev.source!=='clip'?{...prev,product:{...prev.product,...p,videos:p.videos!=null?p.videos:prev.product.videos}}:clipAnalysis(p,prev);saveAnalysis(d);$('#asin').value=p.asin;$('#mk').value=p.mk;
- let ch=null;try{ch=recordSnap(p)}catch(e){console.error(e)}applyLive(d);renderAll();location.hash='overview';const nr=p.reviewData?p.reviewData.items.length:0,nw=ch?ch.filter(i=>i[0]==='warn').length:0;toast(ch?(ch.length?`Listing clipped. ${ch.length} change${ch.length>1?'s':''} since last time${nw?`, ${nw} to look at`:''}.`:'Listing clipped. No changes since last time.'):`Listing clipped from Amazon${nr?` with ${nr} reviews`:''}`)}
+ const prev=store.get(liveKey(p.asin,p.mk));if(!p.reviewData&&prev&&prev.product&&prev.product.reviewData)p.reviewData=prev.product.reviewData;const d=prev&&prev.source!=='clip'?{...prev,product:{...prev.product,...p,videos:p.videos!=null?p.videos:prev.product.videos}}:clipAnalysis(p,prev);saveAnalysis(d);$('#mk').value=p.mk;
+ let ch=null;try{ch=recordSnap(p)}catch(e){console.error(e)}applyLive(d);renderAll();location.hash='overview';const nr=p.reviewData?p.reviewData.items.length:0,nw=ch?ch.filter(i=>i[0]==='warn').length:0;const wd=c.auto?'Product details read from the link':'Listing clipped';toast(ch?(ch.length?`${wd}. ${ch.length} change${ch.length>1?'s':''} since last time${nw?`, ${nw} to look at`:''}.`:`${wd}. No changes since last time.`):`${c.auto?wd:'Listing clipped from Amazon'}${nr?` with ${nr} reviews`:''}`)}
 function useAsCompetitor(c){if(!LIVE)return useAsMine(c);const d=structuredClone(LIVE);const r={asin:c.asin,title:c.title,price:c.price??null,currency:c.currency,rating:c.rating??null,reviews:c.reviews??null,image:(c.images||[])[0]||null,boughtPastMonth:c.boughtPastMonth??null,bestSeller:false,amazonChoice:false,rank:null};
  d.competitors=[r,...(d.competitors||[]).filter(x=>x.asin!==r.asin)].slice(0,5);if(d.source==='clip')d.keywords=localKeywords(d.product,d.competitors,d.seed);saveAnalysis(d);applyLive(d);renderAll();location.hash='competitors';toast('Competitor added')}
 function useSearch(c){if(!LIVE){toast('Clip your own product page first, then the search page.');return}const d=structuredClone(LIVE);const org=(c.results||[]).filter(r=>!r.sponsored);const idx=org.findIndex(r=>r.asin===d.asin);
@@ -1486,14 +1503,14 @@ function rptSaveCfg(){const c=rptCfg();c.company=$('#rp-co').value.trim();c.name
 function rptFile(){const cfg=rptCfg();const nm=((cfg.stores[rptKey()]||INS.brand||'Seller')+'').replace(/[^\p{L}\p{N} ]+/gu,'').trim().replace(/\s+/g,'-').slice(0,40)||'Seller';return `${nm}-Amazon-Page-Audit-${st.asin}.html`}
 
 /* ---------- routing ---------- */
-const NAV=[['Workspace'],['products','My products','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Analyze'],['overview','Overview','M3 12l9-8 9 8M5 10v10h14V10'],['analyzer','ASIN Analyzer','M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5'],['keywords','Keyword Intelligence','M4 7h16M4 12h16M4 17h10'],['competitors','Competitor Analysis','M5 20V10M12 20V4M19 20v-7'],['reviews','Review Insights','M4 5h16v11H8l-4 4zM8 9h8M8 12h5'],['Optimize'],['blueprint','AI Listing Blueprint','M4 20h4L19 9l-4-4L4 16zM13 7l4 4'],['preview','Listing Preview Studio','M3 5h18v12H3zM8 21h8M12 17v4'],['images','Product Image Studio','M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01'],['aplus','A+ & Brand Story','M4 4h16v6H4zM4 14h7v6H4zM15 14h5v6h-5z'],['report','Seller audit report','M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7'],['Grow'],['tracker','Organic Rank Tracker','M3 17l6-6 4 4 8-8M15 7h6v6'],['plan','Growth Reports','M6 3h9l4 4v14H6zM9 12h7M9 16h7'],['Account'],['account','Settings','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6'],['setup','Setup','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L14.5 3h-5l-.3 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L5.1 11a7 7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.3 2.5h5l.3-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6c.1-.3.1-.7.1-1z']];
+const NAV=[['Workspace'],['products','My products','M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],['Analyze'],['overview','Overview','M3 12l9-8 9 8M5 10v10h14V10'],['analyzer','Add product','M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5'],['keywords','Keyword Intelligence','M4 7h16M4 12h16M4 17h10'],['competitors','Competitor Analysis','M5 20V10M12 20V4M19 20v-7'],['reviews','Review Insights','M4 5h16v11H8l-4 4zM8 9h8M8 12h5'],['Optimize'],['blueprint','AI Listing Blueprint','M4 20h4L19 9l-4-4L4 16zM13 7l4 4'],['preview','Listing Preview Studio','M3 5h18v12H3zM8 21h8M12 17v4'],['images','Product Image Studio','M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01'],['aplus','A+ & Brand Story','M4 4h16v6H4zM4 14h7v6H4zM15 14h5v6h-5z'],['report','Seller audit report','M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7'],['Grow'],['tracker','Organic Rank Tracker','M3 17l6-6 4 4 8-8M15 7h6v6'],['plan','Growth Reports','M6 3h9l4 4v14H6zM9 12h7M9 16h7'],['Account'],['account','Settings','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6'],['setup','Setup','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L14.5 3h-5l-.3 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L5.1 11a7 7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.3 2.5h5l.3-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6c.1-.3.1-.7.1-1z']];
 $('#navl').innerHTML=NAV.map(n=>n.length===1?`<div class="sgrp">${n[0]}</div>`:`<a href="#${n[0]}"><svg viewBox="0 0 24 24"><path d="${n[2]}"/></svg>${n[1]}</a>`).join('');
 
 
 /* ---------- overview ---------- */
 function renderAll(){try{renderChanges()}catch(e){console.error(e)}
  const m=MK[st.mk];const c=score(CUR),o=score(opt);
- $('#modepill').textContent=LIVE?(LIVE.source==='clip'?'Clipped from Amazon':'Live data'):'Demo · sample data';$('#kwintro').innerHTML=LIVE&&LIVE.source==='clip'?`Keywords are phrases from your listing${LIVE.competitors.length?' and competitors\' titles':''}, ranked by how often they appear. Search volume and your rank need DataForSEO (paid), so they show as —. Relevance, competition and opportunity are ListGlow\'s own estimates.`:LIVE?`Live data from DataForSEO for ${MK[st.mk].d}. ${LIVE.keywordSource==='ranked_keywords'?'Volumes and your ranks come from the keywords this ASIN already ranks for.':'Volumes come from Amazon search volume. Your rank per keyword is only available for the US marketplace.'} Relevance, competition and opportunity are ListGlow's own estimates.`:'Volumes, competition and ranks below are <b>sample estimates</b>. Paste an Amazon link in the ASIN Analyzer to work on a real product.';
+ $('#modepill').textContent=LIVE?(LIVE.source==='clip'?'Real data from Amazon':'Live data'):'Demo · sample data';$('#kwintro').innerHTML=LIVE&&LIVE.source==='clip'?`Keywords are phrases from your listing${LIVE.competitors.length?' and competitors\' titles':''}, ranked by how often they appear. Search volume and your rank need DataForSEO (paid), so they show as —. Relevance, competition and opportunity are ListGlow\'s own estimates.`:LIVE?`Live data from DataForSEO for ${MK[st.mk].d}. ${LIVE.keywordSource==='ranked_keywords'?'Volumes and your ranks come from the keywords this ASIN already ranks for.':'Volumes come from Amazon search volume. Your rank per keyword is only available for the US marketplace.'} Relevance, competition and opportunity are ListGlow's own estimates.`:'Volumes, competition and ranks below are <b>sample estimates</b>. Paste an Amazon link in Add product to work on a real product.';
  $('#ctxline').innerHTML=`${prodArt()}<div><b>${esc(INS.name)}</b><span>${st.asin} · ${m.n}</span></div>`;
  $('#sprod').innerHTML=`<b>${st.asin}</b>${m.d}<div style="margin-top:8px" class="row"><span style="color:#ff8a70;font-weight:700">${c.all}</span><span>→</span><span style="color:#cdf560;font-weight:700">${o.all}</span><span>health score</span></div>`;
  $('#ovTitle').textContent=INS.ovTitle||`Under-indexed for its best keywords, with room for +${o.all-c.all} points`;
@@ -1518,19 +1535,29 @@ function renderAnalyzer(){const m=MK[st.mk];
  const col={bad:'var(--cl)',warn:'var(--warn)',ok:'var(--ok)'};
  $('#audit').innerHTML=A.map(a=>`<div style="border-left:4px solid ${col[a[0]]};padding:2px 0 2px 12px;margin-bottom:14px"><b>${a[1]}</b><div class="sm mut">${a[2]}</div></div>`).join('');
 }
-$('#asin').value=st.asin;
+
 $('#aform').addEventListener('submit',e=>{e.preventDefault();
  $('#aerr').textContent='';$('#steps').innerHTML='';const pa=parseAmazonInput($('#asin').value);
  if(pa.error){$('#aerr').textContent=pa.error;return}
- const a=pa.asin;if(pa.mk)$('#mk').value=pa.mk;$('#asin').value=a;
- const nm=$('#mk').value;
- if(!apiCfg()&&a!=='B0DEMO7K3P'){const L=store.get(liveKey(a,nm));if(L){applyLive(L);renderAll();location.hash='overview';return}showClipSteps(a,nm,pa.url);return}if(U&&!U.products.some(p=>p.asin===a&&p.mk===nm)){if(U.products.length>=LIM().asins){$('#aerr').innerHTML=`Your ${PLANS[plan()].n} plan includes ${LIM().asins} ASIN${LIM().asins>1?'s':''}. <a href="#account">Upgrade</a> to add more.`;return}U.products.push({asin:a,mk:nm,date:today()});saveU()}st.asin=a;st.mk=nm;
+ if(pa.short&&!apiCfg())return readLink(pa,null,null);
+ const a=pa.asin;if(pa.mk)$('#mk').value=pa.mk;
+ const nm=$('#mk').value;if(!pa.url)pa.url=`https://www.${MK[nm].d}/dp/${a}`;
+ if(!apiCfg()&&a!=='B0DEMO7K3P')return readLink(pa,a,nm);if(U&&!U.products.some(p=>p.asin===a&&p.mk===nm)){if(U.products.length>=LIM().asins){$('#aerr').innerHTML=`Your ${PLANS[plan()].n} plan includes ${LIM().asins} ASIN${LIM().asins>1?'s':''}. <a href="#account">Upgrade</a> to add more.`;return}U.products.push({asin:a,mk:nm,date:today()});saveU()}st.asin=a;st.mk=nm;
  if(apiCfg()&&a!=='B0DEMO7K3P'){analyzeLive(a,nm,$('#aform button')).catch(()=>{});return}
  applyDemo();const S=['Validating ASIN','Fetching catalog data','Scoring listing','Mapping keywords','Comparing competitors','Drafting blueprint'];let i=0;
  const tick=()=>{$('#steps').innerHTML=S.map((s,j)=>`<div>${j<i?'✓':j===i?'…':'·'} ${s}</div>`).join('');if(i<S.length){i++;setTimeout(tick,280)}else{$('#steps').innerHTML=`<p style="margin-top:10px">Done. This is sample data, because live data isn't connected yet. <a href="#setup">Connect it in Setup</a>.</p>`;renderAll()}};tick();});
 
-function showClipSteps(a,mk,url){url=url||`https://www.${MK[mk].d}/dp/${a}`;
- $('#steps').innerHTML=`<div class="card" style="margin-top:14px;box-shadow:none"><h3>Get the details free with the ListGlow Clipper</h3><ol style="padding-left:20px;margin:8px 0 12px"><li style="margin-bottom:8px">Open the product on Amazon in your browser (not the Amazon app).</li><li style="margin-bottom:8px">Tap your <b>ListGlow Clipper</b> bookmark on that page. The title, bullets, images, price, rating, reviews and details come back here automatically.</li><li>Optional: search your main keyword on Amazon and tap the Clipper again to add competitors and your search position.</li></ol><div class="row"><a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener">Open on Amazon</a><a class="btn" href="#setup">Install the Clipper (one time)</a></div></div>`}
+async function readLink(pa,a,mk){const btn=$('#aform button');btn.disabled=true;btn.textContent='Reading…';const t0=Date.now();let n=1,N=READERS.length;
+ const show=()=>{$('#steps').innerHTML=`<p style="margin-top:10px">Reading the product page from Amazon… ${Math.round((Date.now()-t0)/1000)}s${n>1?` <span class="mut">(try ${n} of ${N})</span>`:''}</p>`};show();const iv=setInterval(show,500);
+ try{const o=await productFromLink(pa,(i,t)=>{n=i;N=t;show()});clearInterval(iv);$('#steps').innerHTML='';$('#asin').value='';useAsMine(o)}
+ catch(e){clearInterval(iv);const why=e.message,L=a?store.get(liveKey(a,mk)):null;
+  if(why==='market'){$('#steps').innerHTML='';$('#aerr').textContent='That link opens an Amazon store ListGlow doesn\'t cover. It works with amazon.com, amazon.co.uk and amazon.ca.';}
+  else if(why==='notfound'){$('#steps').innerHTML='';$('#aerr').textContent='Amazon says that product page doesn\'t exist. Check the link and try again.';}
+  else if(L){$('#steps').innerHTML='';$('#asin').value='';applyLive(L);renderAll();location.hash='overview';toast('Couldn\'t refresh from Amazon just now. Showing the last saved copy.')}
+  else showClipSteps(a,mk,pa.url||pa.short,why)}
+ finally{btn.disabled=false;btn.textContent='Get product details'}}
+function showClipSteps(a,mk,url,why){url=url||`https://www.${MK[mk].d}/dp/${a}`;
+ $('#steps').innerHTML=`<div class="card" style="margin-top:14px;box-shadow:none"><h3>${why?'Amazon blocked the automatic read this time':'Get the details free with the ListGlow Clipper'}</h3>${why?'<p class="sm" style="margin:6px 0 0">Amazon sometimes stops other servers from reading its pages. Try again in a minute, or get the details in one tap with the ListGlow Clipper:</p>':''}<ol style="padding-left:20px;margin:8px 0 12px"><li style="margin-bottom:8px">Open the product on Amazon in your browser (not the Amazon app).</li><li style="margin-bottom:8px">Tap your <b>ListGlow Clipper</b> bookmark on that page. The title, bullets, images, price, rating, reviews and details come back here automatically.</li><li>Optional: search your main keyword on Amazon and tap the Clipper again to add competitors and your search position.</li></ol><div class="row"><a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener">Open on Amazon</a><a class="btn" href="#setup">Install the Clipper (one time)</a></div></div>`}
 async function analyzeLive(a,mk,btn,force){
  const t0=Date.now();if(btn)btn.disabled=true;$('#aerr').textContent='';
  const iv=setInterval(()=>{$('#steps').innerHTML=`<p style="margin-top:10px">Fetching live data for ${esc(a)} from ${MK[mk].d}… ${Math.round((Date.now()-t0)/1000)}s <span class="mut">(can take up to a minute)</span></p>`},500);
@@ -1670,7 +1697,7 @@ $('#clipcopy').addEventListener('click',()=>copy(BOOKMARKLET));
 function renderApi(){const c=apiCfg(),h=store.get('as-api-health');if(document.activeElement!==$('#apiurl'))$('#apiurl').value=c?c.url:'';if(document.activeElement!==$('#apikey'))$('#apikey').value=c?c.key||'':'';$('#apidet').open=!!c||$('#apidet').open;
  $('#apistat').textContent=c?(h?`Connected${h.ai?' · AI rewrites on':''}`:'Saved, not tested'):'Not connected';$('#apistat').className='tag '+(c&&h?'':'gr');$('#aiRw').hidden=!(LIVE&&h&&h.ai)}
 $('#apiform').addEventListener('submit',async e=>{e.preventDefault();const url=$('#apiurl').value.trim(),key=$('#apikey').value.trim();$('#apierr').innerHTML='';
- if(/amazon\.|amzn\.|a\.co\//i.test(url)){$('#apiurl').value='';$('#apierr').innerHTML='That\'s an Amazon product link. This box is only for the optional paid server. <a href="#analyzer">Paste the link in ASIN Analyzer instead</a>.';return}
+ if(/amazon\.|amzn\.|a\.co\//i.test(url)){$('#apiurl').value='';$('#apierr').innerHTML='That\'s an Amazon product link. This box is only for the optional paid server. <a href="#analyzer">Paste the link in Add product instead</a>.';return}
  if(!/^https:\/\/[^\s]+$/.test(url)){$('#apierr').textContent='Enter the full https:// address of your Cloudflare Worker, e.g. https://listglow-api.yourname.workers.dev';return}
  try{const h=await api('/health',{},{url,key});if(!h.dataforseo)throw new Error('Connected, but the DataForSEO login isn\'t set on the server yet.');store.set('as-api',{url,key});store.set('as-api-health',h);toast('Live data connected')}catch(x){try{localStorage.removeItem('as-api');localStorage.removeItem('as-api-health')}catch(y){}$('#apierr').textContent=x.message+' Nothing was saved.'}renderApi()});
 $('#apiclear').addEventListener('click',()=>{try{localStorage.removeItem('as-api');localStorage.removeItem('as-api-health')}catch(x){}applyDemo();renderAll();renderApi();toast('Disconnected. Showing sample data.')});
@@ -2088,7 +2115,7 @@ addEventListener('hashchange',route);
 function chrome(){document.body.dataset.plan='owner';renderKw();if(!U)return;$('#av').textContent=(U.name||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()}
 function renderProducts(){const l=LIM();$('#plimit').textContent=`${U.products.length} product${U.products.length===1?'':'s'} saved in this browser.`;
  $('#ptable').innerHTML='<thead><tr><th></th><th>Product</th><th>Marketplace</th><th class="n">Health score</th><th>Last audit</th><th></th></tr></thead>'+(U.products.length?U.products.map((p,i)=>`<tr><td style="width:56px">${(()=>{const L=store.get(liveKey(p.asin,p.mk));return L&&L.product.images[0]?pimg(L.product.images[0]):press()})().replace('<svg','<svg style="width:44px;height:44px;border-radius:8px;border:1px solid var(--line)"')}</td><td><b>${p.asin==='B0DEMO7K3P'?'BrewNest French Press 34 oz (sample)':esc((store.get(liveKey(p.asin,p.mk))||{product:{title:'Not analyzed yet'}}).product.title.slice(0,70))}</b><div class="sm mut">${esc(p.asin)}</div></td><td>${MK[p.mk].d}</td><td class="n">${p.asin==='B0DEMO7K3P'||store.get(liveKey(p.asin,p.mk))?'<span class="tag">Open to view</span>':'<span class="tag gr">Not analyzed</span>'}</td><td>${esc(p.date)}</td><td><button class="cp" data-open="${i}">Open</button></td></tr>`).join(''):'<tr><td colspan="6" class="mut">No products yet. Add your first ASIN.</td></tr>')}
-$('#ptable').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;const p=U.products[+b.dataset.open];st.asin=p.asin;st.mk=p.mk;$('#asin').value=p.asin;$('#mk').value=p.mk;const L=store.get(liveKey(p.asin,p.mk));
+$('#ptable').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;const p=U.products[+b.dataset.open];st.asin=p.asin;st.mk=p.mk;$('#mk').value=p.mk;const L=store.get(liveKey(p.asin,p.mk));
  if(L)applyLive(L);else if(apiCfg()&&p.asin!=='B0DEMO7K3P'){location.hash='analyzer';analyzeLive(p.asin,p.mk,null).catch(()=>{});return}else applyDemo();renderAll();location.hash='overview'});
 function renderAccount(){$('#uname').value=U&&U.name||'';$('#pwout').hidden=true;$('#pwerr').textContent=''}
 $('#fname').addEventListener('submit',e=>{e.preventDefault();const n=$('#uname').value.trim().slice(0,40);if(!n)return;U.name=n;saveU();chrome();toast('Name saved')});
@@ -2108,8 +2135,8 @@ let wipeArm=false;$('#wipe').addEventListener('click',e=>{if(!wipeArm){wipeArm=t
  try{['as-user','as-opt','as-ranks'].forEach(k=>localStorage.removeItem(k))}catch(x){}U=null;location.hash='overview';location.reload()});
 const validAsin=a=>/^(B0[A-Z0-9]{8}|\d{9}[\dX])$/.test(a);
 if(unlocked())ensureOwner();
-if(U&&U.loggedIn&&U.products&&U.products[0]){st.asin=U.products[0].asin;st.mk=U.products[0].mk;$('#asin').value=st.asin;$('#mk').value=st.mk}
-{const cur=store.get('as-cur');if(cur&&U&&U.loggedIn&&U.products.some(p=>p.asin===cur.asin&&p.mk===cur.mk)){st.asin=cur.asin;st.mk=cur.mk;$('#asin').value=st.asin;$('#mk').value=st.mk}const L=store.get(liveKey(st.asin,st.mk));if(L)applyLive(L)}
+if(U&&U.loggedIn&&U.products&&U.products[0]){st.asin=U.products[0].asin;st.mk=U.products[0].mk;$('#mk').value=st.mk}
+{const cur=store.get('as-cur');if(cur&&U&&U.loggedIn&&U.products.some(p=>p.asin===cur.asin&&p.mk===cur.mk)){st.asin=cur.asin;st.mk=cur.mk;$('#mk').value=st.mk}const L=store.get(liveKey(st.asin,st.mk));if(L)applyLive(L)}
 chrome();renderAll();renderRanks();route();
 }
 </script>
