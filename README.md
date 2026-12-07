@@ -10,6 +10,7 @@ Amazon listing audit and organic growth tool for US, UK and Canada sellers. Past
 - **Paid (optional):** connect the worker for automatic data, search volumes and ranks.
 - With neither, the app shows a sample product.
 - Drafts are checked against Amazon's title, bullet point, description and search term rules, with an automatic fix.
+- Seller audit report: a branded report to send the seller (HTML file or PDF) with what's missing, today's page next to the improved one, the new images, video, A+ Content and Brand Story. No plans or prices, so it's safe to screen-share.
 - Product Image Studio makes the full image set (including lifestyle scenes from the real product photo), A+ Content, Brand Story and a 1080p MP4 product video, all in the browser.
 - Accounts and plans are still stored in each visitor's browser. No payments are taken and nothing is published to Amazon.
 
